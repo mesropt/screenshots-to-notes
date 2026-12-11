@@ -1,6 +1,6 @@
 ---
 name: screenshots-to-notes
-description: Turn a folder of lecture screenshots into textbook-style Markdown notes (конспект) with the slides, saved to generated_conspects on the Desktop. Use when the user asks for a конспект / lecture notes / summary from screenshots or slides, or runs /screenshots-to-notes [folder] [img|noimg] [ext] [language].
+description: Turn a folder of lecture screenshots into textbook-style Markdown notes (конспект) with the slides, saved to generated_notes on the Desktop. Use when the user asks for a конспект / lecture notes / summary from screenshots or slides, or runs /screenshots-to-notes [folder] [out=<path>] [img|noimg] [ext] [language].
 ---
 
 # Screenshots to notes
@@ -10,24 +10,21 @@ path is the folder; every other token is a flag.
 
 | Argument | Meaning | Default |
 | --- | --- | --- |
-| folder | screenshots folder (Windows, WSL or POSIX path) | newest subfolder of `<base>/lecture_screens` |
+| folder | screenshots folder (Windows, WSL or POSIX path); if it has no images itself, its newest subfolder is taken (so the `-ScreensDir` of `capture.ps1` works too) | newest subfolder of `<Desktop>/lecture_screenshots` |
+| `out=<path>` | folder for the notes | `<Desktop>/generated_notes` |
 | `img` / `noimg` | embed the slides in the notes or not (the slides folder is created either way) | `img` |
 | `ext` | also add your own explanations, examples and context; start every addition with `*(дополнение)*` (translated into the notes' language) | only what is on the screenshots |
 | language code (`ru`, `en`, `hy`, ...) | language of the notes | `ru` |
 
 An unknown flag: stop and say which flags exist.
 
-`<base>` is the folder that holds `lecture_screens` (written by `capture.ps1`) and
-`generated_conspects` (the notes). Resolve it in this order:
-
-1. the environment variable `SCREENSHOTS_TO_NOTES_DIR`, if set;
-2. the user's Desktop as the OS reports it: Windows `[Environment]::GetFolderPath('Desktop')`;
-   WSL the same via `powershell.exe -NoProfile -Command` and `wslpath -u`; macOS / Linux `~/Desktop`;
-3. if that fails, ask the user for the folder and suggest setting `SCREENSHOTS_TO_NOTES_DIR`.
+`<Desktop>` is needed only for a default: the user's Desktop as the OS reports it: Windows
+`[Environment]::GetFolderPath('Desktop')`; WSL the same via `powershell.exe -NoProfile -Command`
+and `wslpath -u`; macOS / Linux `~/Desktop`. If that fails, ask the user for the folder.
 
 ## Steps
 
-1. Under WSL convert a Windows path with `wslpath -u`. List the images (`png`, `jpg`, `jpeg`, `webp`) sorted by
+1. Under WSL convert Windows paths with `wslpath -u`. List the images (`png`, `jpg`, `jpeg`, `webp`) sorted by
    file name (the capture script and Windows screenshots use time-ordered names); fall back to
    modification time if names are not time-ordered.
 2. Read the images in batches of about 10. Skip near-duplicates (same slide with a cursor or a
@@ -40,7 +37,7 @@ An unknown flag: stop and say which flags exist.
    non-lecture frames) into a folder next to the `.md` with the same name without `.md`, numbered in
    lecture order: `slide_01.png`, `slide_02.png`, ... (three digits if there are more than 99).
    Copy, never move or rename the source screenshots.
-4. Write the notes to `<base>/generated_conspects` (create if missing), file name
+4. Write the notes to the `out` folder (create if missing), file name
    `<YYYY-MM-DD>_<topic-slug>.md` (date of the oldest screenshot, slug from the lecture topic in
    English, lower-case, hyphens). Never overwrite an existing file or folder: add `-2`, `-3`.
    After each batch append to the file, so a long lecture never has to stay in context at once.

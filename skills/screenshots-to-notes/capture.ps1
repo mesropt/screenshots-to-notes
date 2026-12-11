@@ -2,21 +2,22 @@
 # changed (a new slide) and then stayed the same for one more capture, so short overlays (player
 # controls, the Win+Shift+S dimming, a window flashing by) are not saved. Stop with Ctrl+C.
 #
-#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 3] [-MinChangedPct 3] [-Screen N]
+#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 3] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>]
 #
 # Without -Screen it captures the primary monitor. At start it prints all monitors with their numbers.
 #
-# Screenshots go to <base>\lecture_screens\<date_time>\, where <base> is $env:SCREENSHOTS_TO_NOTES_DIR or the Desktop.
-# Then in Claude Code: /stn (takes the newest folder)
+# Screenshots go to <ScreensDir>\<date_time>\; -ScreensDir defaults to lecture_screenshots on the Desktop.
+# Then in Claude Code: /stn (takes the newest folder; with a custom -ScreensDir: /stn <ScreensDir>)
 # If the speaker's webcam makes it save too often, raise -MinChangedPct (e.g. 15).
 
 param(
     [int]$IntervalSec = 3,
     [double]$MinChangedPct = 3,
     [int]$Screen = -1,
-    [string]$OutDir = (Join-Path $(if ($env:SCREENSHOTS_TO_NOTES_DIR) { $env:SCREENSHOTS_TO_NOTES_DIR } else { [Environment]::GetFolderPath('Desktop') }) ("lecture_screens\" + (Get-Date -Format 'yyyy-MM-dd_HHmm')))
+    [string]$ScreensDir = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'lecture_screenshots')
 )
 
+$OutDir = Join-Path $ScreensDir (Get-Date -Format 'yyyy-MM-dd_HHmm')
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $screens = [System.Windows.Forms.Screen]::AllScreens

@@ -25,25 +25,25 @@ Plugin skills are namespaced: the command is then `/screenshots-to-notes:stn`. F
 ## Use
 
 ```
-powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 3] [-MinChangedPct 3]
+powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 3] [-MinChangedPct 3] [-ScreensDir <path>]
 ```
 
 Stop it with Ctrl+C after the lecture. Then, in Claude Code:
 
 ```
-/stn [folder] [img|noimg] [ext] [language]
+/stn [folder] [out=<path>] [img|noimg] [ext] [language]
 ```
 
 | Argument | Meaning | Default |
 | --- | --- | --- |
-| folder | screenshots folder | newest folder in `lecture_screens` |
+| folder | screenshots folder, or a folder of them (its newest subfolder is taken) | newest folder in `<Desktop>/lecture_screenshots` |
+| `out=<path>` | folder for the notes | `<Desktop>/generated_notes` |
 | `img` / `noimg` | embed the slides in the notes | `img` |
 | `ext` | add explanations beyond the slides, marked as additions | slides only |
 | language code | language of the notes; English terms are kept | `ru` |
 
-Screenshots go to `<base>/lecture_screens/<date_time>/`, notes to
-`<base>/generated_conspects/<date>_<topic>.md` with the slides in a folder of the same name.
-`<base>` is `SCREENSHOTS_TO_NOTES_DIR` if set, otherwise the Desktop.
+Screenshots go to `<ScreensDir>/<date_time>/`, notes to `<out>/<date>_<topic>.md` with the slides
+in a folder of the same name.
 
 Known limitations: [`limitations.md`](skills/screenshots-to-notes/limitations.md).
 
