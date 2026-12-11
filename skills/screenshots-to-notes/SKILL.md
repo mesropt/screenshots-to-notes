@@ -55,8 +55,11 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
    `uv run sheets.py <screenshots folder>` (without `uv`: `pip install pillow`, `python3 sheets.py ...`).
    It writes contact sheets of 20 labelled thumbnails each to a temporary folder and prints each
    sheet's path with its file names. Read the sheets, not the frames, and choose: one frame per
-   distinct slide (the fullest: when a slide builds up bullet by bullet, the last state; the
-   cleanest: no player controls or dimming), every user's image; drop frames that are not the
+   distinct slide (the cleanest: no player controls or dimming), every user's image;
+   **slides that build up step by step** (items appear one by one): take the last state if it
+   contains everything the earlier ones showed; if an earlier state shows something the last one
+   lacks (an item replaced or removed, a highlight that moves, a step of a process diagram), keep
+   those frames too, and in the notes describe the steps in order; drop frames that are not the
    lecture (ads, the desktop or taskbar alone, other windows, the YouTube page or end screen with
    recommendations, a dimmed screen). Note lecture boundaries (below). When a thumbnail is
    unclear, keep the frame for step 2. Delete the temporary folder afterwards.

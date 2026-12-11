@@ -12,7 +12,8 @@ Found on a test run with a YouTube lecture (2026-12-11, 19 frames, with delibera
 | Player controls, "Press Esc to exit full screen" banner | duplicate of the same slide | script: same as above |
 | Leaving full screen, YouTube page with recommendations, another window over the slide | 6 extra frames of one slide | skill: reads each slide from its cleanest frame, never takes text from other windows |
 | Ad or end screen after the lecture | non-lecture frames at the end | skill: skips non-lecture frames; user: stop with Ctrl+C, turn off autoplay |
-| Speaker webcam inset | none at `-MinChangedPct 3` (about 3 minutes on one slide gave no extra frame) | - |
+| Speaker webcam inset | none at `-MinChangedPct 3` (about 3 minutes on one slide gave no extra frame); not tested at the current default 2 | if it saves too often, raise `-MinChangedPct` |
+| A slide that builds up item by item | each added bullet changed only 3.2-5% of the screen (measured on a real lecture), so at the old default 3 a short line could be missed; a larger comparison thumbnail did not help (the share of the screen stays the same) | default lowered to 2; the extra frames are filtered on the thumbnail sheets |
 
 ## Not fixable in the script
 

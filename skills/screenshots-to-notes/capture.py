@@ -8,7 +8,7 @@ Captures one monitor every few seconds and saves a PNG only when the picture has
 slide) and then stayed the same for one more capture. Stop with Ctrl+C or by creating a file
 named 'stop' in the session folder.
 
-    uv run capture.py [--interval-sec 1] [--min-changed-pct 3] [--screen N] [--screens-dir PATH] [--idle-stop-min 59]
+    uv run capture.py [--interval-sec 1] [--min-changed-pct 2] [--screen N] [--screens-dir PATH] [--idle-stop-min 59]
     uv run capture.py --identify   # monitor numbers, 5 s on / 1 s off, up to 5 min
     # or: pip install mss pillow && python3 capture.py ...
 
@@ -44,7 +44,7 @@ def resolve_desktop_path() -> Path:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Save a screenshot per lecture slide.")
     parser.add_argument("--interval-sec", type=float, default=1)
-    parser.add_argument("--min-changed-pct", type=float, default=3)
+    parser.add_argument("--min-changed-pct", type=float, default=2)
     parser.add_argument("--screen", type=int, default=0, help="monitor number from 1, left to right; default: primary")
     parser.add_argument("--screens-dir", type=Path, default=resolve_desktop_path() / "lecture_screenshots")
     parser.add_argument("--idle-stop-min", type=float, default=59,

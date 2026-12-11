@@ -59,13 +59,13 @@ Any OS (Python 3.9+; [uv](https://docs.astral.sh/uv/) installs the dependencies 
 `pip install mss pillow` and run with `python3`):
 
 ```
-uv run skills/screenshots-to-notes/capture.py [--screen N] [--interval-sec 1] [--min-changed-pct 3] [--screens-dir <path>] [--idle-stop-min 59] [--identify]
+uv run skills/screenshots-to-notes/capture.py [--screen N] [--interval-sec 1] [--min-changed-pct 2] [--screens-dir <path>] [--idle-stop-min 59] [--identify]
 ```
 
 Windows without Python, same options:
 
 ```
-powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 1] [-MinChangedPct 3] [-ScreensDir <path>] [-IdleStopMin 59] [-Identify]
+powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 1] [-MinChangedPct 2] [-ScreensDir <path>] [-IdleStopMin 59] [-Identify]
 ```
 
 macOS: allow Screen Recording for your terminal (System Settings -> Privacy & Security), otherwise

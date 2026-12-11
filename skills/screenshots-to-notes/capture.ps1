@@ -3,7 +3,7 @@
 # controls, the Win+Shift+S dimming, a window flashing by) are not saved.
 # Stop with Ctrl+C or by creating a file named 'stop' in the session folder.
 #
-#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 1] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>] [-IdleStopMin 59]
+#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 1] [-MinChangedPct 2] [-Screen N] [-ScreensDir <path>] [-IdleStopMin 59]
 #   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # monitor numbers, 5 s on / 1 s off, up to 5 min
 #
 # Monitors are numbered from 1, left to right (printed at start); without -Screen it captures the primary one.
@@ -13,7 +13,7 @@
 
 param(
     [int]$IntervalSec = 1,
-    [double]$MinChangedPct = 3,
+    [double]$MinChangedPct = 2,
     [int]$Screen = 0,
     [string]$ScreensDir = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'lecture_screenshots'),
     [double]$IdleStopMin = 59,
