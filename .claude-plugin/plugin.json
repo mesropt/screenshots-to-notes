@@ -1,7 +1,7 @@
 {
   "name": "screenshots-to-notes",
-  "description": "Turn lecture screenshots into textbook-style Markdown notes with the slides embedded.",
-  "version": "0.1.0",
+  "description": "Record a lecture from the screen (Windows, macOS, Linux) and turn the screenshots into textbook-style notes (Markdown, Word or text) with the slides embedded.",
+  "version": "0.2.0",
   "author": { "name": "Mesrop Tarkhanyan" },
   "repository": "https://github.com/mesropt/screenshots-to-notes",
   "license": "MIT"

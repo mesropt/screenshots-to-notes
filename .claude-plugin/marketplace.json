@@ -3,12 +3,12 @@
   "owner": {
     "name": "Mesrop Tarkhanyan"
   },
-  "description": "Lecture screenshots to Markdown notes for Claude Code.",
+  "description": "Lecture recording and textbook-style notes from screenshots for Claude Code.",
   "plugins": [
     {
       "name": "screenshots-to-notes",
       "source": "./",
-      "description": "Turn lecture screenshots into textbook-style Markdown notes with the slides embedded."
+      "description": "Record a lecture from the screen (Windows, macOS, Linux) and turn the screenshots into textbook-style notes (Markdown, Word or text) with the slides embedded."
     }
   ]
 }
