@@ -1,4 +1,6 @@
-# Known limitations of capture.ps1
+# Known limitations of the capture scripts
+
+Found with `capture.ps1`; `capture.py` uses the same algorithm, so the same applies to it.
 
 Found on a test run with a YouTube lecture (2026-12-11, 19 frames, with deliberate interference).
 

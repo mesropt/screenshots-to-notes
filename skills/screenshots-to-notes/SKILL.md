@@ -10,7 +10,7 @@ path is the folder; every other token is a flag.
 
 | Argument | Meaning | Default |
 | --- | --- | --- |
-| folder | screenshots folder (Windows, WSL or POSIX path); if it has no images itself, its newest subfolder is taken (so the `-ScreensDir` of `capture.ps1` works too) | newest subfolder of `<Desktop>/lecture_screenshots` |
+| folder | screenshots folder (Windows, WSL or POSIX path); if it has no images itself, its newest subfolder is taken (so the screens dir of the capture script works too) | newest subfolder of `<Desktop>/lecture_screenshots` |
 | `out=<path>` | folder for the notes | `<Desktop>/generated_notes` |
 | `img` / `noimg` | embed the slides in the notes or not (the slides folder is created either way) | `img` |
 | `ext` | also add your own explanations, examples and context; start every addition with `*(дополнение)*` (translated into the notes' language) | only what is on the screenshots |
@@ -20,7 +20,8 @@ An unknown flag: stop and say which flags exist.
 
 `<Desktop>` is needed only for a default: the user's Desktop as the OS reports it: Windows
 `[Environment]::GetFolderPath('Desktop')`; WSL the same via `powershell.exe -NoProfile -Command`
-and `wslpath -u`; macOS / Linux `~/Desktop`. If that fails, ask the user for the folder.
+and `wslpath -u`; macOS `~/Desktop`; Linux `xdg-user-dir DESKTOP`, else `~/Desktop`. If that fails,
+ask the user for the folder. Use the shell of the OS for listing and copying files.
 
 ## Steps
 

@@ -3,7 +3,7 @@
 A [Claude Code](https://code.claude.com) skill that turns screenshots of an online lecture into
 textbook-style Markdown notes, with the slides embedded.
 
-1. **Capture** (Windows): `capture.ps1` screenshots one monitor every 3 s and keeps a frame only
+1. **Capture** (Windows, macOS, Linux): the capture script screenshots one monitor every 3 s and keeps a frame only
    when the slide has changed and stayed on screen, so you get roughly one image per slide.
 2. **Write the notes**: `/stn` in Claude Code reads the screenshots, drops duplicates and
    non-lecture frames (ads, other windows), and writes connected prose, not a copy of the bullets,
@@ -24,9 +24,22 @@ Plugin skills are namespaced: the command is then `/screenshots-to-notes:stn`. F
 
 ## Use
 
+Any OS (Python 3.9+; [uv](https://docs.astral.sh/uv/) installs the dependencies itself, or
+`pip install mss pillow` and run with `python3`):
+
+```
+uv run skills/screenshots-to-notes/capture.py [--screen N] [--interval-sec 3] [--min-changed-pct 3] [--screens-dir <path>]
+```
+
+Windows without Python, same options:
+
 ```
 powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 3] [-MinChangedPct 3] [-ScreensDir <path>]
 ```
+
+macOS: allow Screen Recording for your terminal (System Settings -> Privacy & Security), otherwise
+only the wallpaper is captured. Linux: works under X11; under Wayland it does not (log in with an
+X11 session).
 
 Stop it with Ctrl+C after the lecture. Then, in Claude Code:
 
