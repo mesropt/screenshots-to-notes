@@ -22,7 +22,9 @@ monitor, format, language and content); if the flags set everything, go to step 
    `run_in_background` and wait for its monitor list (`-Screen N: WxH at x=.., y=..`). It then
    shows each number in the top left corner of its monitor, 5 s on and 1 s off, and exits after
    5 minutes printing `identify timed out`. With one monitor stop it at once: no monitor question.
-2. **One AskUserQuestion call** (the user submits once), questions in the language the user writes in:
+2. **AskUserQuestion**, questions in the language the user writes in. A call takes at most 4
+   questions: with one monitor ask all in one call; with more, ask monitor, format, language and
+   content in the first call and folders in a second one.
    - monitor (only with more than one): one option per monitor, primary first, label `N`,
      description "WxH, <position relative to the primary, from the coordinates: e.g. above left,
      to the right>". At most 4 options: with more monitors show the first 4 and say in the question
@@ -32,11 +34,10 @@ monitor, format, language and content); if the flags set everything, go to step 
    - format and slides: "Markdown, slides 600 px (Recommended: text readable, notes not a
      gallery)" / "Markdown, slides 400 px" / "Word (.docx), slides 600 px" / "Text (.txt), no
      slides"; other combinations (e.g. Markdown 900 px, Markdown without slides) via free text.
-   - language and content in one question (the call allows only 4 questions): "Русский, with
-     explanations (Recommended)" / "Русский, only the slides" / "English, with explanations" /
-     "English, only the slides"; other languages via free text (e.g. "hy, explanations"). "With
-     explanations" (`explain`): Claude adds its own explanations marked as additions; do not quote
-     the marker, its wording depends on the language chosen.
+   - language of the notes: Русский / English / Հայերեն, others via free text.
+   - content: "With explanations (Recommended)": Claude adds its own explanations marked as
+     additions (`explain`) / "Only the slides". Do not quote the marker: its wording depends on the
+     language chosen.
    - folders: "Default (Recommended)": `<Desktop>/lecture_screenshots` and
      `<Desktop>/generated_notes`, both paths in the description / "Other folders": the user types
      the screenshots folder and the notes folder into the free-text field.

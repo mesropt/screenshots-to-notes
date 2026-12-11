@@ -27,7 +27,7 @@ Plugin skills are namespaced: the command is then `/screenshots-to-notes:stn`. F
 In Claude Code:
 
 ```
-/stn start [flags]          # starts recording; asks (one submit) what flags do not set: monitor, format and slide size, language and content, folders
+/stn start [flags]          # starts recording; asks what flags do not set: monitor, format and slide size, language, content, folders
 /stn stop [folder]          # stops recording and writes the notes with the settings chosen at start
 /stn regen [notes.md] [flags]  # writes the notes again (other flags, or after adding images)
 ```
