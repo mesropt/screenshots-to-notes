@@ -32,10 +32,12 @@ In Claude Code:
 /stn regen [notes.md] [flags]  # writes the notes again (other flags, or after adding images)
 ```
 
-`start` also takes `screens=<path>` and `screen=N` (monitors are numbered from 1; at start the
-number is shown on every monitor, then "stn records this screen" on the chosen one). Keep the
-Claude Code session open while recording. Images you put into the screenshots folder yourself
-always go into the notes. To run the capture script by hand instead:
+`start` also takes `screens=<path>` and `screen=N`. Monitors are numbered by stn from 1 (not as in
+the OS display settings); while you choose, each number is shown in the top left corner of its
+monitor; with no answer for 5 minutes stn does not start. "stn records this screen" and "stn
+stopped" appear in the top left corner of the recorded monitor. Keep the Claude Code session open
+while recording. Images you put into the screenshots folder yourself always go into the notes.
+To run the capture script by hand instead:
 
 Any OS (Python 3.9+; [uv](https://docs.astral.sh/uv/) installs the dependencies itself, or
 `pip install mss pillow` and run with `python3`):
@@ -68,8 +70,9 @@ Stop it with Ctrl+C after the lecture. Then, in Claude Code (also builds notes f
 | `explain` | add Claude's explanations beyond the slides, marked as additions | slides only |
 | language code | language of the notes; English terms are kept | `ru` |
 
-Screenshots go to `<ScreensDir>/<date_time>/`, notes to `<out>/<date>_<topic>.md` with the slides
-in a folder of the same name.
+Screenshots go to `<ScreensDir>/<date_time>/`, renamed to `<date_time>_<topic>` when the notes
+are written. Each lecture's notes get one folder, `<out>/<date>_<topic>/`, with
+`<date>_<topic>.md` first and the slides after it.
 
 Known limitations: [`limitations.md`](skills/screenshots-to-notes/limitations.md).
 

@@ -9,7 +9,7 @@ slide) and then stayed the same for one more capture. Stop with Ctrl+C or by cre
 named 'stop' in the session folder.
 
     uv run capture.py [--interval-sec 3] [--min-changed-pct 3] [--screen N] [--screens-dir PATH]
-    uv run capture.py --identify   # big number on every monitor for 60 s
+    uv run capture.py --identify   # monitor numbers, 5 s every 15 s, up to 5 min
     # or: pip install mss pillow && python3 capture.py ...
 
 Monitors are numbered from 1 (printed at start). Screenshots go to <screens-dir>/<date_time>/;
@@ -47,11 +47,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--min-changed-pct", type=float, default=3)
     parser.add_argument("--screen", type=int, default=1, help="monitor number from 1; default: 1 (usually primary)")
     parser.add_argument("--screens-dir", type=Path, default=resolve_desktop_path() / "lecture_screenshots")
-    parser.add_argument("--identify", action="store_true", help="show the number on every monitor for 60 s")
+    parser.add_argument("--identify", action="store_true", help="show monitor numbers, 5 s every 15 s, up to 5 min")
     return parser.parse_args()
 
 
 def show_screen_labels(labels: list, seconds: float) -> None:
+    """Show each (monitor, text) label in the top left corner of its monitor."""
     try:
         import tkinter as tk
     except ImportError:
@@ -63,9 +64,10 @@ def show_screen_labels(labels: list, seconds: float) -> None:
         window = tk.Toplevel(root)
         window.overrideredirect(True)
         window.attributes("-topmost", True)
-        window.attributes("-alpha", 0.75)
-        window.geometry(f"{monitor['width']}x{monitor['height']}+{monitor['left']}+{monitor['top']}")
-        tk.Label(window, text=text, fg="white", bg="black", font=("Helvetica", 64, "bold")).pack(expand=True, fill="both")
+        window.attributes("-alpha", 0.8)
+        tk.Label(window, text=text, fg="white", bg="black", font=("Helvetica", 28, "bold"),
+                 padx=20, pady=10).pack()
+        window.geometry(f"+{monitor['left'] + 40}+{monitor['top'] + 40}")
     root.after(int(seconds * 1000), root.destroy)
     root.mainloop()
 
@@ -83,7 +85,13 @@ def main() -> None:
         for i, m in enumerate(monitors, start=1):
             print(f"  --screen {i}: {m['width']}x{m['height']} at x={m['left']}, y={m['top']}", flush=True)
         if args.identify:
-            show_screen_labels([(m, str(i)) for i, m in enumerate(monitors, start=1)], 60)
+            # Number in the top left corner of every monitor: 5 s on, 10 s off, for at most 5 minutes.
+            labels = [(m, str(i)) for i, m in enumerate(monitors, start=1)]
+            deadline = time.monotonic() + 300
+            while time.monotonic() < deadline:
+                show_screen_labels(labels, 5)
+                time.sleep(10)
+            print("identify timed out")
             return
         monitor = monitors[args.screen - 1]
         show_screen_labels([(monitor, "stn records this screen")], 3)
@@ -113,7 +121,8 @@ def main() -> None:
         except KeyboardInterrupt:
             pass
         stop_file.unlink(missing_ok=True)
-        print(f"Stopped, {count} screenshots in {out_dir}")
+        print(f"Stopped, {count} screenshots in {out_dir}", flush=True)
+        show_screen_labels([(monitor, "stn stopped")], 3)
 
 
 if __name__ == "__main__":

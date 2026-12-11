@@ -4,7 +4,7 @@
 # Stop with Ctrl+C or by creating a file named 'stop' in the session folder.
 #
 #   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 3] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>]
-#   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # big number on every monitor for 60 s
+#   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # monitor numbers, 5 s every 15 s, up to 5 min
 #
 # Monitors are numbered from 1 (printed at start); without -Screen it captures the primary one.
 # Screenshots go to <ScreensDir>\<date_time>\; -ScreensDir defaults to lecture_screenshots on the Desktop.
@@ -23,21 +23,24 @@ Add-Type 'using System; using System.Runtime.InteropServices; public static clas
 [Dpi]::SetProcessDpiAwarenessContext([IntPtr]-4) | Out-Null  # per-monitor aware v2
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 
+# Each label: @{ Bounds = <monitor bounds>; Text = '...' }, shown in the top left corner of that monitor.
 function Show-ScreenLabels($labels, [int]$seconds) {
+    $font = New-Object System.Drawing.Font('Segoe UI', 28, [System.Drawing.FontStyle]::Bold)
     $forms = foreach ($label in $labels) {
+        $size = [System.Windows.Forms.TextRenderer]::MeasureText($label.Text, $font)
         $form = New-Object System.Windows.Forms.Form
         $form.FormBorderStyle = 'None'
         $form.StartPosition = 'Manual'
         $form.TopMost = $true
         $form.ShowInTaskbar = $false
-        $form.Bounds = $label.Bounds
+        $form.Bounds = New-Object System.Drawing.Rectangle ($label.Bounds.X + 40), ($label.Bounds.Y + 40), ($size.Width + 40), ($size.Height + 20)
         $form.BackColor = 'Black'
-        $form.Opacity = 0.75
+        $form.Opacity = 0.8
         $text = New-Object System.Windows.Forms.Label
         $text.Dock = 'Fill'
         $text.TextAlign = 'MiddleCenter'
         $text.ForeColor = 'White'
-        $text.Font = New-Object System.Drawing.Font('Segoe UI', 64, [System.Drawing.FontStyle]::Bold)
+        $text.Font = $font
         $text.Text = $label.Text
         $form.Controls.Add($text)
         $form.Show()
@@ -58,12 +61,18 @@ for ($i = 0; $i -lt $screens.Length; $i++) {
     Write-Host ("  -Screen {0}: {1}x{2} at x={3}, y={4}{5}" -f ($i + 1), $b.Width, $b.Height, $b.X, $b.Y, $primary)
 }
 if ($Identify) {
+    # Number in the top left corner of every monitor: 5 s on, 10 s off, for at most 5 minutes.
     $labels = for ($i = 0; $i -lt $screens.Length; $i++) { @{ Bounds = $screens[$i].Bounds; Text = "$($i + 1)" } }
-    Show-ScreenLabels $labels 60
+    $until = (Get-Date).AddMinutes(5)
+    while ((Get-Date) -lt $until) {
+        Show-ScreenLabels $labels 5
+        Start-Sleep -Seconds 10
+    }
+    Write-Host 'identify timed out'
     exit
 }
 $bounds = if ($Screen -ge 1) { $screens[$Screen - 1].Bounds } else { [System.Windows.Forms.Screen]::PrimaryScreen.Bounds }
-Show-ScreenLabels @(@{ Bounds = $bounds; Text = "stn records this screen" }) 3
+Show-ScreenLabels @(@{ Bounds = $bounds; Text = 'stn records this screen' }) 3
 
 $OutDir = Join-Path $ScreensDir (Get-Date -Format 'yyyy-MM-dd_HHmm')
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
@@ -122,3 +131,4 @@ while (-not (Test-Path $stopFile)) {
 }
 Remove-Item $stopFile
 Write-Host "Stopped, $count screenshots in $OutDir"
+Show-ScreenLabels @(@{ Bounds = $bounds; Text = 'stn stopped' }) 3
