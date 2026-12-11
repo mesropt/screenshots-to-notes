@@ -1,0 +1,14 @@
+{
+  "name": "screenshots-to-notes",
+  "owner": {
+    "name": "Mesrop Tarkhanyan"
+  },
+  "description": "Lecture screenshots to Markdown notes for Claude Code.",
+  "plugins": [
+    {
+      "name": "screenshots-to-notes",
+      "source": "./",
+      "description": "Turn lecture screenshots into textbook-style Markdown notes with the slides embedded."
+    }
+  ]
+}
