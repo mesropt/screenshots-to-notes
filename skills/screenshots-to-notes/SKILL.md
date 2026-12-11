@@ -9,7 +9,7 @@ description: Turn a folder of lecture screenshots into textbook-style notes (ÐºÐ
   flags are given). `/screenshots-to-notes stop [folder]`: stop it and build the notes. Read
   `start.md` for both.
 - `/screenshots-to-notes [folder] [flags]`: build the notes from screenshots already taken.
-- `/screenshots-to-notes regen [notes.md] [flags]`: build the notes again, asking what to change;
+- `/screenshots-to-notes regen [notes.md] [flags]`: build a new version of the notes (v2, v3, ...; the old one stays), asking what to change and which model writes it;
   see "Regenerate" below.
 
 Flags in any order, all optional. A token that looks like a path is the folder; every other token
@@ -95,7 +95,7 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
    whether it is a new lecture or a new part of the same one: keep one file and say so in step 7.
 3. `<name>` = `<YYYY-MM-DD>_<topic-slug>` (date of the oldest screenshot, slug from the lecture
    topic in English, lower-case, hyphens). Everything goes into one lecture folder `<out>/<name>/`
-   (create; if it exists, except in `regen`, add `-2`, `-3` to `<name>`): the notes `<name>.md`
+   (create; if it exists, add `-2`, `-3` to `<name>`; `regen` uses `_vN` instead): the notes `<name>.md`
    (starts with a digit, so it sorts before the slides) and the slides.
 4. Copy the frame used for each real slide (one per slide) and each user's image into the lecture folder, numbered in the order they
    appear in the notes: `slide_01.png`, `slide_02.png`, ... (three digits if there are more than
@@ -120,7 +120,7 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
 ## Regenerate
 
 `regen [notes.md | lecture folder] [flags]`: the notes file is the given one, else the newest
-lecture folder in `out`. Take the source folder, flags and wishes from its first-line `stn:`
+lecture folder in `out` (the newest version of it). Take the source folder, flags and wishes from its first-line `stn:`
 comment; flags given now win.
 
 Then ask with AskUserQuestion, in the notes' language, what to change: "Rebuild as is" /
@@ -130,10 +130,18 @@ instead of lists", "simpler words"). In the same call ask "Remember these wishes
 notes?" (Only for this lecture / Remember for all): with "Remember for all", append them to the
 preferences file (create it if missing) and say its path. Follow the wishes as long as they do not break the rules
 in Format (e.g. a wish never makes guessed text allowed); keep them in the `stn:` line.
+Also in the same call, the model that writes the new version: "Current model (<its name>)" /
+the other ones of Opus, Sonnet, Haiku (one line each on what to expect: Opus most careful,
+Sonnet faster and cheaper, Haiku cheapest, may miss details); Fable via free text. With a model
+other than the current one, run the steps in a subagent (Agent tool, its `model` set to
+`opus` / `sonnet` / `haiku` / `fable`; give it this skill's path, the source folder, the flags,
+the wishes and the target folder); without the Agent tool say only the current model is
+possible. Write the model into the `stn:` line (`model=<id>`).
 
-Delete the `.md` and the `slide_*` files in that lecture folder, then run the steps above into
-the same folder and file name (also delete the old `.docx` / `.txt`). New images the user put
-into the source folder are picked up by step 1.
+Never delete or overwrite an earlier version. The new version is a new lecture folder next to
+it: `<base name>_v2`, `_v3`, ... (`<base name>` = the folder name without a `_vN` suffix; take the
+next free number), with `<base name>_vN.md` and its own slides inside, by the steps above. New
+images the user put into the source folder are picked up by step 1.
 
 ## Format
 

@@ -33,7 +33,7 @@ In Claude Code:
 ```
 /stn start [flags]          # starts recording; asks what flags do not set: language, monitor, format and slide size, content, folders, auto-stop (folders can be picked in a system folder window)
 /stn stop [folder]          # stops recording and writes the notes with the settings chosen at start
-/stn regen [notes.md] [flags]  # writes the notes again; asks what you want changed (other flags, after adding images)
+/stn regen [notes.md] [flags]  # writes a new version (v2, v3, ...; the old one stays); asks what to change and which model writes it
 ```
 
 **Stops by itself after 59 minutes without a new slide** (stn assumes you left) and then writes

@@ -23,13 +23,17 @@ language, monitor, format and content); if the flags set everything, go to step 
    `run_in_background` and wait for its monitor list (`-Screen N: WxH at x=.., y=..`). It then
    shows each number in the top left corner of its monitor, 10 s on and 1 s off, and exits after
    5 minutes printing `identify timed out`. With one monitor stop it at once: no monitor question.
-2. **AskUserQuestion** in two calls (a call takes at most 4 questions). First call, in the
-   language the user writes in: language, monitor, format, content. Second call, in the chosen
-   language: folders, auto-stop (folder dialogs, if chosen, open right after it).
+2. **AskUserQuestion.** The language comes alone in the first call, so that every later question
+   is already in the chosen language (questions of one call are shown together and cannot change
+   language in between). Then, in the chosen language, the other questions, at most 4 per call:
+   one monitor: format, content, folders, auto-stop in one call (2 submits in all); several
+   monitors: monitor, format, content, folders, then auto-stop alone (3 submits). Folder dialogs,
+   if chosen, open right after the call with the folders question.
    - language of the notes, and of everything stn says afterwards; only the language, nothing
-     else in this question. Options: the language the user writes in (Recommended), English, and
-     the OS display language if it is a third one (Windows `(Get-UICulture).Name`, macOS
-     `defaults read -g AppleLanguages`, Linux `$LANG`); others via free text.
+     else in this question, and no option marked Recommended. Options: the language the user
+     writes in, English, and the OS display language if it is a third one (Windows
+     `(Get-UICulture).Name`, macOS `defaults read -g AppleLanguages`, Linux `$LANG`); others via
+     free text.
    - monitor (only with more than one): one option per monitor, primary first, label `N`,
      description "WxH, <position relative to the primary, from the coordinates: e.g. above left,
      to the right>" (mark the primary). At most 4 options: with more monitors show the first 4 and say in the question
