@@ -24,13 +24,23 @@ Plugin skills are namespaced: the command is then `/screenshots-to-notes:stn`. F
 
 ## Use
 
+> **Start a few minutes before the lecture.** `/stn start` takes about 2 minutes: Claude finds the
+> monitors, asks its questions and launches the recording. Run it before the lecture begins, or
+> run it with all flags set (no questions).
+
 In Claude Code:
 
 ```
-/stn start [flags]          # starts recording; asks what flags do not set: monitor, format and slide size, language, content, folders
+/stn start [flags]          # starts recording; asks what flags do not set: language, monitor, format and slide size, content, folders
 /stn stop [folder]          # stops recording and writes the notes with the settings chosen at start
 /stn regen [notes.md] [flags]  # writes the notes again (other flags, or after adding images)
 ```
+
+**Stops by itself after 60 minutes without a new slide** (stn assumes you left) and then writes
+the notes. Change it with `/stn start idle=<minutes>` (`idle=0`: never); it is not asked.
+
+If the recording runs on into the next lecture, stn notices it (new title slide, topic or speaker)
+and writes separate notes for each lecture.
 
 `start` also takes `screens=<path>` and `screen=N`. Monitors are numbered by stn from 1 (not as in
 the OS display settings); while you choose, each number is shown in the top left corner of its
@@ -43,13 +53,13 @@ Any OS (Python 3.9+; [uv](https://docs.astral.sh/uv/) installs the dependencies 
 `pip install mss pillow` and run with `python3`):
 
 ```
-uv run skills/screenshots-to-notes/capture.py [--screen N] [--interval-sec 2] [--min-changed-pct 3] [--screens-dir <path>] [--identify]
+uv run skills/screenshots-to-notes/capture.py [--screen N] [--interval-sec 2] [--min-changed-pct 3] [--screens-dir <path>] [--idle-stop-min 60] [--identify]
 ```
 
 Windows without Python, same options:
 
 ```
-powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 2] [-MinChangedPct 3] [-ScreensDir <path>] [-Identify]
+powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 2] [-MinChangedPct 3] [-ScreensDir <path>] [-IdleStopMin 60] [-Identify]
 ```
 
 macOS: allow Screen Recording for your terminal (System Settings -> Privacy & Security), otherwise

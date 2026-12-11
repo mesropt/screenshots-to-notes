@@ -4,7 +4,7 @@ Capture script, run from this skill's directory: Windows
 `powershell -ExecutionPolicy Bypass -File capture.ps1 [options]`; macOS / Linux
 `uv run capture.py [options]`, or `python3 capture.py ...` if there is no `uv` (needs
 `pip install mss pillow`). Options below are written for `capture.ps1`; for `capture.py` they are
-`--screens-dir`, `--screen`, `--identify`.
+`--screens-dir`, `--screen`, `--idle-stop-min`, `--identify`.
 
 ## `start [flags]`
 
@@ -14,17 +14,20 @@ Flags: everything from the notes table in `SKILL.md` (except the folder) plus:
 | --- | --- | --- |
 | `screens=<path>` | folder for the screenshot sessions | `<Desktop>/lecture_screenshots` |
 | `screen=N` | monitor number, from 1 | primary |
+| `idle=<min>` | stop by itself when no new slide for this many minutes; `0` = never. Never asked | `60` |
 
 Steps 1-2 ask only about what the flags do not set (e.g. `/stn start out=D:\notes` still asks
-monitor, format, language and content); if the flags set everything, go to step 3.
+language, monitor, format and content); if the flags set everything, go to step 3.
 
 1. **Monitors first.** Start the script with `-Identify` via Bash
    `run_in_background` and wait for its monitor list (`-Screen N: WxH at x=.., y=..`). It then
    shows each number in the top left corner of its monitor, 5 s on and 1 s off, and exits after
    5 minutes printing `identify timed out`. With one monitor stop it at once: no monitor question.
-2. **AskUserQuestion**, questions in the language the user writes in. A call takes at most 4
-   questions: with one monitor ask all in one call; with more, ask monitor, format, language and
-   content in the first call and folders in a second one.
+2. **AskUserQuestion**, questions in the language the user writes in, in this order. A call takes
+   at most 4 questions: with one monitor ask all in one call; with more, ask language, monitor,
+   format and content in the first call and folders in a second one (in the chosen language).
+   - language of the notes, and of everything stn says afterwards: Русский / English / Հայերեն,
+     others via free text. Only the language, nothing else in this question.
    - monitor (only with more than one): one option per monitor, primary first, label `N`,
      description "WxH, <position relative to the primary, from the coordinates: e.g. above left,
      to the right>". At most 4 options: with more monitors show the first 4 and say in the question
@@ -34,7 +37,6 @@ monitor, format, language and content); if the flags set everything, go to step 
    - format and slides: "Markdown, slides 600 px (Recommended: text readable, notes not a
      gallery)" / "Markdown, slides 400 px" / "Word (.docx), slides 600 px" / "Text (.txt), no
      slides"; other combinations (e.g. Markdown 900 px, Markdown without slides) via free text.
-   - language of the notes: Русский / English / Հայերեն, others via free text.
    - content: "With explanations (Recommended)": Claude adds its own explanations marked as
      additions (`explain`) / "Only the slides". Do not quote the marker: its wording depends on the
      language chosen.
@@ -45,7 +47,8 @@ monitor, format, language and content); if the flags set everything, go to step 
    After the answer: if the identify task has already ended with
    `identify timed out`, do not start; say there was no answer for 5 minutes and stn did not
    start. Otherwise stop the identify task.
-3. Start the capture script with Bash `run_in_background`: `-ScreensDir <screens> [-Screen N]`.
+3. Start the capture script with Bash `run_in_background`:
+   `-ScreensDir <screens> [-Screen N] [-IdleStopMin <idle>]`.
    It first shows "stn records this screen" in the top left corner of the chosen monitor for 3 s,
    then records.
 4. Wait until the script prints `Saving to <session folder>`, then write
@@ -53,10 +56,14 @@ monitor, format, language and content); if the flags set everything, go to step 
    `{"out": "<path>", "format": "md", "img": 600, "explain": true, "lang": "ru"}`
    (`"img": 0` for no images). It only carries the settings to `stop` (which may run in another
    conversation) and is deleted when the notes are written.
-5. Answer in a few lines, in the notes' language: the session folder and the notes folder; "Stop with `/stn stop`; keep this Claude Code
-   session open while recording"; "you can drop your own images into the session folder, they go into the
-   notes". On macOS mention Screen Recording permission for the terminal if the first frame is
-   only the wallpaper.
+5. Answer in a few lines, in the notes' language: the session folder and the notes folder; "Stop
+   with `/stn stop`; it also stops by itself after <idle> minutes without a new slide; keep this
+   Claude Code session open while recording"; "you can drop your own images into the session
+   folder, they go into the notes". On macOS mention Screen Recording permission for the terminal
+   if the first frame is only the wallpaper.
+
+**Stopped by itself.** When the capture task ends with `No new slide for <N> min: stopping`, tell
+the user (stn assumes they left) and build the notes as in `stop` step 3.
 
 ## `stop [folder]`
 

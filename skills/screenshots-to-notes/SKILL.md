@@ -52,6 +52,10 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
    place in the notes, where it first appeared; if the later frame has something new on it
    (annotations, an extra bullet), add that there and take the fuller frame.
    The known capture problems are in `limitations.md`; read it when frames look wrong.
+   **Several lectures in one folder** (recording went on into the next lecture): a new title slide,
+   a different course, speaker or topic, or a break screen between talks marks a new lecture.
+   Write separate notes for each lecture (steps 3-5 per lecture), never one mixed file. Unsure
+   whether it is a new lecture or a new part of the same one: keep one file and say so in step 7.
 3. `<name>` = `<YYYY-MM-DD>_<topic-slug>` (date of the oldest screenshot, slug from the lecture
    topic in English, lower-case, hyphens). Everything goes into one lecture folder `<out>/<name>/`
    (create; if it exists, except in `regen`, add `-2`, `-3` to `<name>`): the notes `<name>.md`
@@ -61,21 +65,23 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
    appear in the notes: `slide_01.png`, `slide_02.png`, ... (three digits if there are more than
    99; keep the source extension). Copy, never move or rename the source screenshots.
 5. Write the notes as `<name>.md` whatever the format (it is also the source for `regen`). The
-   first line is `<!-- stn: source=<screenshots folder>; flags=<all flags used> -->`.
+   first line is `<!-- stn: source=<screenshots folder>; frames=<first>-<last>; flags=<all flags used> -->`
+   (`frames`: the capture frame numbers of this lecture, so `regen` rebuilds only it).
    After each batch append to the file, so a long lecture never has to stay in context at once.
    With `format=docx` / `txt`, convert it (from this skill's directory):
    `uv run convert.py <name>.md docx|txt`, or without `uv`: `pip install pypandoc_binary` and
    `python3 convert.py ...`. It writes `<name>.docx` / `<name>.txt` next to the `.md`.
 6. If the screenshots folder is a capture session named only by time (`YYYY-MM-DD_HHMM`), rename
-   it to `<YYYY-MM-DD_HHMM>_<topic-slug>` (keep the time: several lectures a day) and use the new
-   path in the `stn:` line. Delete `stn-settings.json` from it: the `stn:` line now keeps the flags.
+   it to `<YYYY-MM-DD_HHMM>_<topic-slug>` (keep the time: several lectures a day; with several
+   lectures, the first one's slug plus `_and-more`) and use the new path in the `stn:` lines. Delete `stn-settings.json` from it: the `stn:` line now keeps the flags.
 7. Answer with the lecture folder path, the notes file path, the flags used and one line: number of
-   screenshots, number of slides, number of user's images, number skipped.
+   screenshots, number of slides, number of user's images, number skipped (per lecture if several).
 
 ## Regenerate
 
 `regen [notes.md | lecture folder] [flags]`: the notes file is the given one, else the newest
-lecture folder in `out`. Take the source folder and flags from its first-line `stn:` comment;
+lecture folder in `out`. Take the source folder, frame range and flags from its first-line `stn:`
+comment (only those frames, plus user's images that fit this lecture);
 flags given now win. Delete the `.md` and the `slide_*` files in that lecture folder, then run the
 steps above into the same folder and file name (also delete the old `.docx` / `.txt`).
 New images the user put into the source folder are picked up by step 1.

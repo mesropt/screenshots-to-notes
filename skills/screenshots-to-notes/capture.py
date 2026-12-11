@@ -8,7 +8,7 @@ Captures one monitor every few seconds and saves a PNG only when the picture has
 slide) and then stayed the same for one more capture. Stop with Ctrl+C or by creating a file
 named 'stop' in the session folder.
 
-    uv run capture.py [--interval-sec 2] [--min-changed-pct 3] [--screen N] [--screens-dir PATH]
+    uv run capture.py [--interval-sec 2] [--min-changed-pct 3] [--screen N] [--screens-dir PATH] [--idle-stop-min 60]
     uv run capture.py --identify   # monitor numbers, 5 s on / 1 s off, up to 5 min
     # or: pip install mss pillow && python3 capture.py ...
 
@@ -47,6 +47,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--min-changed-pct", type=float, default=3)
     parser.add_argument("--screen", type=int, default=1, help="monitor number from 1; default: 1 (usually primary)")
     parser.add_argument("--screens-dir", type=Path, default=resolve_desktop_path() / "lecture_screenshots")
+    parser.add_argument("--idle-stop-min", type=float, default=60,
+                        help="stop when no new slide for this many minutes; 0 = never")
     parser.add_argument("--identify", action="store_true", help="show monitor numbers, 5 s on / 1 s off, up to 5 min")
     return parser.parse_args()
 
@@ -103,8 +105,12 @@ def main() -> None:
               "of the screen changed. Ctrl+C or a file named 'stop' in that folder stops it.", flush=True)
         last_saved = previous = None
         count = 0
+        last_saved_at = time.monotonic()
         try:
             while not stop_file.exists():
+                if args.idle_stop_min > 0 and time.monotonic() - last_saved_at >= args.idle_stop_min * 60:
+                    print(f"No new slide for {args.idle_stop_min} min: stopping", flush=True)
+                    break
                 shot = sct.grab(monitor)
                 image = Image.frombytes("RGB", shot.size, shot.rgb)
                 thumb = image.convert("L").resize(THUMB_SIZE).tobytes()
@@ -116,6 +122,7 @@ def main() -> None:
                     path = out_dir / f"{count:04d}_{datetime.now():%H%M%S}.png"
                     image.save(path)
                     last_saved = thumb
+                    last_saved_at = time.monotonic()
                     print(f"saved {path}", flush=True)
                 time.sleep(args.interval_sec)
         except KeyboardInterrupt:

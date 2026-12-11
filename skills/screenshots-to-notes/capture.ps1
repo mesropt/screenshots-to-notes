@@ -3,18 +3,20 @@
 # controls, the Win+Shift+S dimming, a window flashing by) are not saved.
 # Stop with Ctrl+C or by creating a file named 'stop' in the session folder.
 #
-#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 2] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>]
+#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 2] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>] [-IdleStopMin 60]
 #   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # monitor numbers, 5 s on / 1 s off, up to 5 min
 #
 # Monitors are numbered from 1 (printed at start); without -Screen it captures the primary one.
 # Screenshots go to <ScreensDir>\<date_time>\; -ScreensDir defaults to lecture_screenshots on the Desktop.
 # If the speaker's webcam makes it save too often, raise -MinChangedPct (e.g. 15).
+# With no new slide for -IdleStopMin minutes (default 60, 0 = never) it stops by itself.
 
 param(
     [int]$IntervalSec = 2,
     [double]$MinChangedPct = 3,
     [int]$Screen = 0,
     [string]$ScreensDir = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'lecture_screenshots'),
+    [double]$IdleStopMin = 60,
     [switch]$Identify
 )
 
@@ -113,7 +115,12 @@ Write-Host "Saving to $OutDir every $IntervalSec s when >= $MinChangedPct% of th
 $lastSaved = $null
 $previous = $null
 $count = 0
+$lastSavedAt = Get-Date
 while (-not (Test-Path $stopFile)) {
+    if ($IdleStopMin -gt 0 -and ((Get-Date) - $lastSavedAt).TotalMinutes -ge $IdleStopMin) {
+        Write-Host "No new slide for $IdleStopMin min: stopping"
+        break
+    }
     $bitmap = Get-ScreenBitmap
     $thumb = Get-GrayThumbnail $bitmap
     $isStable = $null -ne $previous -and (Get-ChangedPct $thumb $previous) -lt $MinChangedPct
@@ -124,11 +131,12 @@ while (-not (Test-Path $stopFile)) {
         $path = Join-Path $OutDir ("{0:D4}_{1}.png" -f $count, (Get-Date -Format 'HHmmss'))
         $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
         $lastSaved = $thumb
+        $lastSavedAt = Get-Date
         Write-Host "saved $path"
     }
     $bitmap.Dispose()
     Start-Sleep -Seconds $IntervalSec
 }
-Remove-Item $stopFile
+Remove-Item $stopFile -ErrorAction SilentlyContinue
 Write-Host "Stopped, $count screenshots in $OutDir"
 Show-ScreenLabels @(@{ Bounds = $bounds; Text = 'stn stopped' }) 3
