@@ -1,32 +1,72 @@
 # Captures the screen every few seconds during a lecture and saves a PNG only when the picture has
 # changed (a new slide) and then stayed the same for one more capture, so short overlays (player
-# controls, the Win+Shift+S dimming, a window flashing by) are not saved. Stop with Ctrl+C.
+# controls, the Win+Shift+S dimming, a window flashing by) are not saved.
+# Stop with Ctrl+C or by creating a file named 'stop' in the session folder.
 #
 #   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 3] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>]
+#   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # big number on every monitor for 60 s
 #
-# Without -Screen it captures the primary monitor. At start it prints all monitors with their numbers.
-#
+# Monitors are numbered from 1 (printed at start); without -Screen it captures the primary one.
 # Screenshots go to <ScreensDir>\<date_time>\; -ScreensDir defaults to lecture_screenshots on the Desktop.
-# Then in Claude Code: /stn (takes the newest folder; with a custom -ScreensDir: /stn <ScreensDir>)
 # If the speaker's webcam makes it save too often, raise -MinChangedPct (e.g. 15).
 
 param(
     [int]$IntervalSec = 3,
     [double]$MinChangedPct = 3,
-    [int]$Screen = -1,
-    [string]$ScreensDir = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'lecture_screenshots')
+    [int]$Screen = 0,
+    [string]$ScreensDir = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'lecture_screenshots'),
+    [switch]$Identify
 )
 
-$OutDir = Join-Path $ScreensDir (Get-Date -Format 'yyyy-MM-dd_HHmm')
+# Without this, on a scaled display (e.g. 125%) Windows reports smaller bounds and the capture is cropped.
+Add-Type 'using System; using System.Runtime.InteropServices; public static class Dpi { [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr value); }'
+[Dpi]::SetProcessDpiAwarenessContext([IntPtr]-4) | Out-Null  # per-monitor aware v2
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+
+function Show-ScreenLabels($labels, [int]$seconds) {
+    $forms = foreach ($label in $labels) {
+        $form = New-Object System.Windows.Forms.Form
+        $form.FormBorderStyle = 'None'
+        $form.StartPosition = 'Manual'
+        $form.TopMost = $true
+        $form.ShowInTaskbar = $false
+        $form.Bounds = $label.Bounds
+        $form.BackColor = 'Black'
+        $form.Opacity = 0.75
+        $text = New-Object System.Windows.Forms.Label
+        $text.Dock = 'Fill'
+        $text.TextAlign = 'MiddleCenter'
+        $text.ForeColor = 'White'
+        $text.Font = New-Object System.Drawing.Font('Segoe UI', 64, [System.Drawing.FontStyle]::Bold)
+        $text.Text = $label.Text
+        $form.Controls.Add($text)
+        $form.Show()
+        $form
+    }
+    $until = (Get-Date).AddSeconds($seconds)
+    while ((Get-Date) -lt $until) {
+        [System.Windows.Forms.Application]::DoEvents()
+        Start-Sleep -Milliseconds 50
+    }
+    $forms | ForEach-Object { $_.Close() }
+}
+
 $screens = [System.Windows.Forms.Screen]::AllScreens
 for ($i = 0; $i -lt $screens.Length; $i++) {
     $b = $screens[$i].Bounds
     $primary = if ($screens[$i].Primary) { ' (primary)' } else { '' }
-    Write-Host ("  -Screen {0}: {1}x{2} at x={3}, y={4}{5}" -f $i, $b.Width, $b.Height, $b.X, $b.Y, $primary)
+    Write-Host ("  -Screen {0}: {1}x{2} at x={3}, y={4}{5}" -f ($i + 1), $b.Width, $b.Height, $b.X, $b.Y, $primary)
 }
-$bounds = if ($Screen -ge 0) { $screens[$Screen].Bounds } else { [System.Windows.Forms.Screen]::PrimaryScreen.Bounds }
+if ($Identify) {
+    $labels = for ($i = 0; $i -lt $screens.Length; $i++) { @{ Bounds = $screens[$i].Bounds; Text = "$($i + 1)" } }
+    Show-ScreenLabels $labels 60
+    exit
+}
+$bounds = if ($Screen -ge 1) { $screens[$Screen - 1].Bounds } else { [System.Windows.Forms.Screen]::PrimaryScreen.Bounds }
+Show-ScreenLabels @(@{ Bounds = $bounds; Text = "stn records this screen" }) 3
+
+$OutDir = Join-Path $ScreensDir (Get-Date -Format 'yyyy-MM-dd_HHmm')
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $thumbWidth = 64
 $thumbHeight = 36
 

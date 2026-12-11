@@ -26,5 +26,5 @@ Found on a test run with a YouTube lecture (2026-12-11, 19 frames, with delibera
   `-IntervalSec 3`). Use `-IntervalSec 2` for 1.5x-2x playback.
 - **Skipped parts of the video are not captured.** Rewinding or jumping ahead leaves gaps or
   out-of-order frames; the notes follow the frame order.
-- **Speech is not captured.** The notes contain only what is on the slides; with `extend` the
+- **Speech is not captured.** The notes contain only what is on the slides; with `explain` the
   additions are the agent's own, not the speaker's words.

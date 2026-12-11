@@ -5,12 +5,15 @@
 """Cross-platform (Windows, macOS, Linux X11) version of capture.ps1.
 
 Captures one monitor every few seconds and saves a PNG only when the picture has changed (a new
-slide) and then stayed the same for one more capture. Stop with Ctrl+C.
+slide) and then stayed the same for one more capture. Stop with Ctrl+C or by creating a file
+named 'stop' in the session folder.
 
     uv run capture.py [--interval-sec 3] [--min-changed-pct 3] [--screen N] [--screens-dir PATH]
+    uv run capture.py --identify   # big number on every monitor for 60 s
     # or: pip install mss pillow && python3 capture.py ...
 
-Screenshots go to <screens-dir>/<date_time>/; --screens-dir defaults to lecture_screenshots on the Desktop.
+Monitors are numbered from 1 (printed at start). Screenshots go to <screens-dir>/<date_time>/;
+--screens-dir defaults to lecture_screenshots on the Desktop.
 """
 import argparse
 import subprocess
@@ -42,9 +45,29 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Save a screenshot per lecture slide.")
     parser.add_argument("--interval-sec", type=float, default=3)
     parser.add_argument("--min-changed-pct", type=float, default=3)
-    parser.add_argument("--screen", type=int, default=-1, help="monitor number; default: the first (usually primary)")
+    parser.add_argument("--screen", type=int, default=1, help="monitor number from 1; default: 1 (usually primary)")
     parser.add_argument("--screens-dir", type=Path, default=resolve_desktop_path() / "lecture_screenshots")
+    parser.add_argument("--identify", action="store_true", help="show the number on every monitor for 60 s")
     return parser.parse_args()
+
+
+def show_screen_labels(labels: list, seconds: float) -> None:
+    try:
+        import tkinter as tk
+    except ImportError:
+        print("tkinter is not installed: no on-screen labels", flush=True)
+        return
+    root = tk.Tk()
+    root.withdraw()
+    for monitor, text in labels:
+        window = tk.Toplevel(root)
+        window.overrideredirect(True)
+        window.attributes("-topmost", True)
+        window.attributes("-alpha", 0.75)
+        window.geometry(f"{monitor['width']}x{monitor['height']}+{monitor['left']}+{monitor['top']}")
+        tk.Label(window, text=text, fg="white", bg="black", font=("Helvetica", 64, "bold")).pack(expand=True, fill="both")
+    root.after(int(seconds * 1000), root.destroy)
+    root.mainloop()
 
 
 def compute_changed_pct(a: bytes, b: bytes) -> float:
@@ -54,14 +77,19 @@ def compute_changed_pct(a: bytes, b: bytes) -> float:
 
 def main() -> None:
     args = parse_args()
-    out_dir = args.screens_dir / datetime.now().strftime("%Y-%m-%d_%H%M")
-    out_dir.mkdir(parents=True, exist_ok=True)
     with mss.MSS() as sct:
         # sct.monitors[0] is all monitors combined; [1] is usually the primary one.
-        for i, m in enumerate(sct.monitors[1:]):
-            default = " (default)" if i == 0 else ""
-            print(f"  --screen {i}: {m['width']}x{m['height']} at x={m['left']}, y={m['top']}{default}")
-        monitor = sct.monitors[args.screen + 1 if args.screen >= 0 else 1]
+        monitors = sct.monitors[1:]
+        for i, m in enumerate(monitors, start=1):
+            print(f"  --screen {i}: {m['width']}x{m['height']} at x={m['left']}, y={m['top']}", flush=True)
+        if args.identify:
+            show_screen_labels([(m, str(i)) for i, m in enumerate(monitors, start=1)], 60)
+            return
+        monitor = monitors[args.screen - 1]
+        show_screen_labels([(monitor, "stn records this screen")], 3)
+
+        out_dir = args.screens_dir / datetime.now().strftime("%Y-%m-%d_%H%M")
+        out_dir.mkdir(parents=True, exist_ok=True)
         stop_file = out_dir / "stop"
         print(f"Saving to {out_dir} every {args.interval_sec} s when >= {args.min_changed_pct}% "
               "of the screen changed. Ctrl+C or a file named 'stop' in that folder stops it.", flush=True)

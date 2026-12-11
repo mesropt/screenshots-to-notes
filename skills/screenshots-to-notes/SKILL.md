@@ -1,6 +1,6 @@
 ---
 name: screenshots-to-notes
-description: Turn a folder of lecture screenshots into textbook-style Markdown notes (конспект) with the slides, saved to generated_notes on the Desktop. Use when the user asks for a конспект / lecture notes / summary from screenshots or slides, or runs /screenshots-to-notes [start|stop] [folder] [out=<path>] [img|noimg] [ext] [language].
+description: Turn a folder of lecture screenshots into textbook-style Markdown notes (конспект) with the slides, saved to generated_notes on the Desktop; can also record the screen and regenerate notes. Use when the user asks for a конспект / lecture notes / summary from screenshots or slides, or runs /screenshots-to-notes [start|stop|regen] [folder] [out=<path>] [img|img=<px>|noimg] [explain] [language].
 ---
 
 # Screenshots to notes
@@ -9,6 +9,7 @@ description: Turn a folder of lecture screenshots into textbook-style Markdown n
   flags are given). `/screenshots-to-notes stop [folder]`: stop it and build the notes. Read
   `start.md` for both.
 - `/screenshots-to-notes [folder] [flags]`: build the notes from screenshots already taken.
+- `/screenshots-to-notes regen [notes.md] [flags]`: build the notes again, see "Regenerate" below.
 
 Flags in any order, all optional. A token that looks like a path is the folder; every other token
 is a flag. If the screenshots folder has `stn-settings.json` (written by `start`), its values are
@@ -18,8 +19,8 @@ the defaults; flags given now win.
 | --- | --- | --- |
 | folder | screenshots folder (Windows, WSL or POSIX path); if it has no images itself, its newest subfolder is taken (so the screens dir of the capture script works too) | newest subfolder of `<Desktop>/lecture_screenshots` |
 | `out=<path>` | folder for the notes | `<Desktop>/generated_notes` |
-| `img` / `noimg` | embed the slides in the notes or not (the slides folder is created either way) | `img` |
-| `ext` | also add your own explanations, examples and context; start every addition with `*(дополнение)*` (translated into the notes' language) | only what is on the screenshots |
+| `img` / `img=<px>` / `noimg` | embed the slides at this width in pixels, or not (the slides folder is created either way) | `img=600` |
+| `explain` | also add your own explanations, examples and context; start every addition with `*(дополнение)*` (translated into the notes' language) | only what is on the screenshots |
 | language code (`ru`, `en`, `hy`, ...) | language of the notes | `ru` |
 
 An unknown flag: stop and say which flags exist.
@@ -34,6 +35,10 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
 1. Under WSL convert Windows paths with `wslpath -u`. List the images (`png`, `jpg`, `jpeg`, `webp`) sorted by
    file name (the capture script and Windows screenshots use time-ordered names); fall back to
    modification time if names are not time-ordered.
+   **User's own images:** if the folder has capture-script frames (`NNNN_HHMMSS.png`), every other
+   image in it was added by the user. Always include each one: never skip it as a duplicate or
+   non-lecture frame, use what it shows in the text, and place it where its topic fits (if unclear,
+   by its modification time among the frames).
 2. Read the images in batches of about 10. Skip near-duplicates (same slide with a cursor or a
    small webcam change). Note slides that only add a bullet to the previous one: keep the fullest one.
    Skip frames that are not the lecture: ads, the desktop or taskbar alone, other windows, the
@@ -41,15 +46,25 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
    When one slide appears in several frames, read it from the cleanest one (no overlay, largest).
    The known capture problems are in `limitations.md`; read it when frames look wrong.
 3. Copy the frame chosen for each real slide (one per slide, the cleanest; no duplicates or
-   non-lecture frames) into a folder next to the `.md` with the same name without `.md`, numbered in
-   lecture order: `slide_01.png`, `slide_02.png`, ... (three digits if there are more than 99).
+   non-lecture frames) and each user's image into a folder next to the `.md` with the same name
+   without `.md`, numbered in the order they appear in the notes: `slide_01.png`, `slide_02.png`, ...
+   (three digits if there are more than 99; keep the source extension).
    Copy, never move or rename the source screenshots.
 4. Write the notes to the `out` folder (create if missing), file name
    `<YYYY-MM-DD>_<topic-slug>.md` (date of the oldest screenshot, slug from the lecture topic in
-   English, lower-case, hyphens). Never overwrite an existing file or folder: add `-2`, `-3`.
+   English, lower-case, hyphens). Never overwrite an existing file or folder (except in `regen`):
+   add `-2`, `-3`. The first line is
+   `<!-- stn: source=<screenshots folder>; flags=<all flags used> -->`.
    After each batch append to the file, so a long lecture never has to stay in context at once.
 5. Answer with the `.md` path, the slides folder path, the flags used and one line: number of
-   screenshots, number of slides, number skipped.
+   screenshots, number of slides, number of user's images, number skipped.
+
+## Regenerate
+
+`regen [notes.md] [flags]`: the notes file is the given one, else the newest `.md` in the `out`
+folder. Take the source folder and flags from its first-line `stn:` comment; flags given now win.
+Delete that `.md` and its slides folder, then run the steps above with the same file name.
+New images the user put into the source folder are picked up by step 1.
 
 ## Format
 
@@ -58,12 +73,13 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
   tables only where they help. Slide bullets become sentences and paragraphs.
 - Keep English technical terms, names, code and formulas as they are; at a term's first mention
   add a short explanation in the notes' language in parentheses (not needed when the notes are in English).
-- Without `ext` the prose may connect and explain what is on the slides, but every fact must
-  come from them.
+- Without `explain` the prose may connect and explain what is on the slides, but every fact must
+  come from them (and from the user's images).
 - `# <Lecture topic>`, then a short list of the main ideas (3-7 points), then sections `##` / `###`
   following the lecture's structure, not one section per slide.
-- With `img`: embed each slide where the text about it starts, with a relative path and the slide
-  title as alt text: `![<slide title>](<slides folder>/slide_03.png)`.
+- With `img`: embed each slide where the text about it starts, as HTML so the width applies, with
+  the slide title as alt text: `<img src="<slides folder>/slide_03.png" alt="<slide title>" width="600">`.
+  The relative path in `src` must have spaces encoded as `%20`.
 - Formulas in LaTeX (`$...$`, `$$...$$`), code in fenced blocks with the language, tables as
   Markdown tables. Diagrams on slides: describe them in words or as a small table/list.
 - Text you cannot read with confidence: write `[неразборчиво]` (in the notes' language), never guess.
