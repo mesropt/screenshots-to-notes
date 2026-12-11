@@ -15,35 +15,45 @@ Flags: everything from the notes table in `SKILL.md` (except the folder) plus:
 | `screens=<path>` | folder for the screenshot sessions | `<Desktop>/lecture_screenshots` |
 | `screen=N` | monitor number, from 1 | primary |
 
-1. **No flags given:** ask with AskUserQuestion, in one call:
-   - paths: default (`<Desktop>/lecture_screenshots`, `<Desktop>/generated_notes`) or custom (the
-     user types them via "Other");
-   - slides in the notes and their width: no images / small, 400 px / medium, 600 px
-     (Recommended: slide text stays readable and the notes do not turn into a gallery) / large, 900 px;
-   - language of the notes: `ru`, `en` or other;
-   - additions: only what is on the slides, or with Claude's own explanations marked as additions
-     (`explain`). Do not quote the marker: its wording depends on the language chosen.
-   **Flags given:** ask nothing, use defaults for the rest, go to step 3.
-2. **Monitor.** Start the script with `-Identify` via Bash `run_in_background`: it prints the
-   monitors (`-Screen N: WxH at x=.., y=..`), then shows its number in the top left corner of each
-   monitor for 5 s every 15 s, and exits after 5 minutes printing `identify timed out`. If there is
-   one monitor, skip this step. Otherwise ask which one to record, listing **every** monitor as
-   "N: WxH, <position relative to the primary, from the coordinates: e.g. above left, to the right>",
-   and say the numbers appear in the top left corners. The numbers are stn's own, not the ones in
-   the OS display settings (Windows has no API for those). With up to 4 monitors use
-   AskUserQuestion, one option per monitor, primary first; with more, ask in plain text
-   (AskUserQuestion allows only 4 options). After the answer: if the identify task has already
-   ended with `identify timed out`, do not start; say there was no answer for 5 minutes and stn
-   did not start. Otherwise stop the identify task.
+Steps 1-2 ask only about what the flags do not set (e.g. `/stn start out=D:\notes` still asks
+monitor, format, language and content); if the flags set everything, go to step 3.
+
+1. **Monitors first.** Start the script with `-Identify` via Bash
+   `run_in_background` and wait for its monitor list (`-Screen N: WxH at x=.., y=..`). It then
+   shows each number in the top left corner of its monitor, 5 s on and 1 s off, and exits after
+   5 minutes printing `identify timed out`. With one monitor stop it at once: no monitor question.
+2. **One AskUserQuestion call** (the user submits once), questions in the language the user writes in:
+   - monitor (only with more than one): one option per monitor, primary first, label `N`,
+     description "WxH, <position relative to the primary, from the coordinates: e.g. above left,
+     to the right>". At most 4 options: with more monitors show the first 4 and say in the question
+     that another number can be typed into the free-text field. Say the numbers are shown in the
+     top left corners; they are stn's own, not those of the OS display settings (Windows has no
+     API for those).
+   - format and slides: "Markdown, slides 600 px (Recommended: text readable, notes not a
+     gallery)" / "Markdown, slides 400 px" / "Word (.docx), slides 600 px" / "Text (.txt), no
+     slides"; other combinations (e.g. Markdown 900 px, Markdown without slides) via free text.
+   - language and content in one question (the call allows only 4 questions): "Русский, with
+     explanations (Recommended)" / "Русский, only the slides" / "English, with explanations" /
+     "English, only the slides"; other languages via free text (e.g. "hy, explanations"). "With
+     explanations" (`explain`): Claude adds its own explanations marked as additions; do not quote
+     the marker, its wording depends on the language chosen.
+   - folders: "Default (Recommended)": `<Desktop>/lecture_screenshots` and
+     `<Desktop>/generated_notes`, both paths in the description / "Other folders": the user types
+     the screenshots folder and the notes folder into the free-text field.
+
+   After the answer: if the identify task has already ended with
+   `identify timed out`, do not start; say there was no answer for 5 minutes and stn did not
+   start. Otherwise stop the identify task.
 3. Start the capture script with Bash `run_in_background`: `-ScreensDir <screens> [-Screen N]`.
    It first shows "stn records this screen" in the top left corner of the chosen monitor for 3 s,
    then records.
 4. Wait until the script prints `Saving to <session folder>`, then write
-   `<session folder>/stn-settings.json`: `{"out": "<path>", "img": 600, "explain": false, "lang": "ru"}`
+   `<session folder>/stn-settings.json`:
+   `{"out": "<path>", "format": "md", "img": 600, "explain": true, "lang": "ru"}`
    (`"img": 0` for no images). It only carries the settings to `stop` (which may run in another
    conversation) and is deleted when the notes are written.
-5. Answer in a few lines: the session folder; "Stop with `/stn stop`; keep this Claude Code session
-   open while recording"; "you can drop your own images into the session folder, they go into the
+5. Answer in a few lines, in the notes' language: the session folder and the notes folder; "Stop with `/stn stop`; keep this Claude Code
+   session open while recording"; "you can drop your own images into the session folder, they go into the
    notes". On macOS mention Screen Recording permission for the terminal if the first frame is
    only the wallpaper.
 

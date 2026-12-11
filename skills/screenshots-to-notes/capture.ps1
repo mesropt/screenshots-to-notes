@@ -3,15 +3,15 @@
 # controls, the Win+Shift+S dimming, a window flashing by) are not saved.
 # Stop with Ctrl+C or by creating a file named 'stop' in the session folder.
 #
-#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 3] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>]
-#   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # monitor numbers, 5 s every 15 s, up to 5 min
+#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 2] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>]
+#   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # monitor numbers, 5 s on / 1 s off, up to 5 min
 #
 # Monitors are numbered from 1 (printed at start); without -Screen it captures the primary one.
 # Screenshots go to <ScreensDir>\<date_time>\; -ScreensDir defaults to lecture_screenshots on the Desktop.
 # If the speaker's webcam makes it save too often, raise -MinChangedPct (e.g. 15).
 
 param(
-    [int]$IntervalSec = 3,
+    [int]$IntervalSec = 2,
     [double]$MinChangedPct = 3,
     [int]$Screen = 0,
     [string]$ScreensDir = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'lecture_screenshots'),
@@ -61,12 +61,12 @@ for ($i = 0; $i -lt $screens.Length; $i++) {
     Write-Host ("  -Screen {0}: {1}x{2} at x={3}, y={4}{5}" -f ($i + 1), $b.Width, $b.Height, $b.X, $b.Y, $primary)
 }
 if ($Identify) {
-    # Number in the top left corner of every monitor: 5 s on, 10 s off, for at most 5 minutes.
+    # Number in the top left corner of every monitor: 5 s on, 1 s off, for at most 5 minutes.
     $labels = for ($i = 0; $i -lt $screens.Length; $i++) { @{ Bounds = $screens[$i].Bounds; Text = "$($i + 1)" } }
     $until = (Get-Date).AddMinutes(5)
     while ((Get-Date) -lt $until) {
         Show-ScreenLabels $labels 5
-        Start-Sleep -Seconds 10
+        Start-Sleep -Seconds 1
     }
     Write-Host 'identify timed out'
     exit

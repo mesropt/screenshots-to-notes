@@ -1,6 +1,6 @@
 ---
 name: screenshots-to-notes
-description: Turn a folder of lecture screenshots into textbook-style Markdown notes (конспект) with the slides, saved to generated_notes on the Desktop; can also record the screen and regenerate notes. Use when the user asks for a конспект / lecture notes / summary from screenshots or slides, or runs /screenshots-to-notes [start|stop|regen] [folder] [out=<path>] [img|img=<px>|noimg] [explain] [language].
+description: Turn a folder of lecture screenshots into textbook-style notes (конспект: Markdown, Word or text) with the slides, saved to generated_notes on the Desktop; can also record the screen and regenerate notes. Use when the user asks for a конспект / lecture notes / summary from screenshots or slides, or runs /screenshots-to-notes [start|stop|regen] [folder] [out=<path>] [format=md|docx|txt] [img|img=<px>|noimg] [explain] [language].
 ---
 
 # Screenshots to notes
@@ -15,11 +15,15 @@ Flags in any order, all optional. A token that looks like a path is the folder; 
 is a flag. If the screenshots folder has `stn-settings.json` (written by `start`), its values are
 the defaults; flags given now win.
 
+Once the notes' language is known (chosen at `start`, a flag, or the `stn:` line), talk to the user
+in that language: questions, progress, answers.
+
 | Argument | Meaning | Default |
 | --- | --- | --- |
 | folder | screenshots folder (Windows, WSL or POSIX path); if it has no images itself, its newest subfolder is taken (so the screens dir of the capture script works too) | newest subfolder of `<Desktop>/lecture_screenshots` |
 | `out=<path>` | folder for the notes | `<Desktop>/generated_notes` |
-| `img` / `img=<px>` / `noimg` | embed the slides at this width in pixels, or not (the slides folder is created either way) | `img=600` |
+| `format=md` / `docx` / `txt` | file of the notes: Markdown, Word (both with slides) or plain text (no slides) | `md` |
+| `img` / `img=<px>` / `noimg` | embed the slides at this width in pixels, or not (the slide files are copied either way) | `img=600` |
 | `explain` | also add your own explanations, examples and context, each marked as an addition | only what is on the screenshots |
 | language code (`ru`, `en`, `hy`, ...) | language of the notes | `ru` |
 
@@ -56,12 +60,16 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
    non-lecture frames) and each user's image into the lecture folder, numbered in the order they
    appear in the notes: `slide_01.png`, `slide_02.png`, ... (three digits if there are more than
    99; keep the source extension). Copy, never move or rename the source screenshots.
-5. Write the notes. The first line is `<!-- stn: source=<screenshots folder>; flags=<all flags used> -->`.
+5. Write the notes as `<name>.md` whatever the format (it is also the source for `regen`). The
+   first line is `<!-- stn: source=<screenshots folder>; flags=<all flags used> -->`.
    After each batch append to the file, so a long lecture never has to stay in context at once.
+   With `format=docx` / `txt`, convert it (from this skill's directory):
+   `uv run convert.py <name>.md docx|txt`, or without `uv`: `pip install pypandoc_binary` and
+   `python3 convert.py ...`. It writes `<name>.docx` / `<name>.txt` next to the `.md`.
 6. If the screenshots folder is a capture session named only by time (`YYYY-MM-DD_HHMM`), rename
    it to `<YYYY-MM-DD_HHMM>_<topic-slug>` (keep the time: several lectures a day) and use the new
    path in the `stn:` line. Delete `stn-settings.json` from it: the `stn:` line now keeps the flags.
-7. Answer with the lecture folder path, the `.md` path, the flags used and one line: number of
+7. Answer with the lecture folder path, the notes file path, the flags used and one line: number of
    screenshots, number of slides, number of user's images, number skipped.
 
 ## Regenerate
@@ -69,7 +77,7 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
 `regen [notes.md | lecture folder] [flags]`: the notes file is the given one, else the newest
 lecture folder in `out`. Take the source folder and flags from its first-line `stn:` comment;
 flags given now win. Delete the `.md` and the `slide_*` files in that lecture folder, then run the
-steps above into the same folder and file name.
+steps above into the same folder and file name (also delete the old `.docx` / `.txt`).
 New images the user put into the source folder are picked up by step 1.
 
 ## Format

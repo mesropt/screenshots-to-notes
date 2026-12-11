@@ -1,9 +1,9 @@
 # screenshots-to-notes
 
 A [Claude Code](https://code.claude.com) skill that turns screenshots of an online lecture into
-textbook-style Markdown notes, with the slides embedded.
+textbook-style notes (Markdown, Word or text), with the slides embedded.
 
-1. **Capture** (Windows, macOS, Linux): the capture script screenshots one monitor every 3 s and keeps a frame only
+1. **Capture** (Windows, macOS, Linux): the capture script screenshots one monitor every 2 s and keeps a frame only
    when the slide has changed and stayed on screen, so you get roughly one image per slide.
 2. **Write the notes**: `/stn` in Claude Code reads the screenshots, drops duplicates and
    non-lecture frames (ads, other windows), and writes connected prose, not a copy of the bullets,
@@ -27,7 +27,7 @@ Plugin skills are namespaced: the command is then `/screenshots-to-notes:stn`. F
 In Claude Code:
 
 ```
-/stn start [flags]          # starts recording; without flags asks: paths, slide size, language, additions, monitor
+/stn start [flags]          # starts recording; asks (one submit) what flags do not set: monitor, format and slide size, language and content, folders
 /stn stop [folder]          # stops recording and writes the notes with the settings chosen at start
 /stn regen [notes.md] [flags]  # writes the notes again (other flags, or after adding images)
 ```
@@ -43,13 +43,13 @@ Any OS (Python 3.9+; [uv](https://docs.astral.sh/uv/) installs the dependencies 
 `pip install mss pillow` and run with `python3`):
 
 ```
-uv run skills/screenshots-to-notes/capture.py [--screen N] [--interval-sec 3] [--min-changed-pct 3] [--screens-dir <path>] [--identify]
+uv run skills/screenshots-to-notes/capture.py [--screen N] [--interval-sec 2] [--min-changed-pct 3] [--screens-dir <path>] [--identify]
 ```
 
 Windows without Python, same options:
 
 ```
-powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 3] [-MinChangedPct 3] [-ScreensDir <path>] [-Identify]
+powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 2] [-MinChangedPct 3] [-ScreensDir <path>] [-Identify]
 ```
 
 macOS: allow Screen Recording for your terminal (System Settings -> Privacy & Security), otherwise
@@ -59,13 +59,14 @@ X11 session).
 Stop it with Ctrl+C after the lecture. Then, in Claude Code (also builds notes from any folder of screenshots):
 
 ```
-/stn [folder] [out=<path>] [img|img=<px>|noimg] [explain] [language]
+/stn [folder] [out=<path>] [format=md|docx|txt] [img|img=<px>|noimg] [explain] [language]
 ```
 
 | Argument | Meaning | Default |
 | --- | --- | --- |
 | folder | screenshots folder, or a folder of them (its newest subfolder is taken) | newest folder in `<Desktop>/lecture_screenshots` |
 | `out=<path>` | folder for the notes | `<Desktop>/generated_notes` |
+| `format=md` / `docx` / `txt` | notes file; .docx and .txt are converted from the .md (kept for regen); .txt has no slides | `md` |
 | `img` / `img=<px>` / `noimg` | embed the slides at this width, or not | `img=600` |
 | `explain` | add Claude's explanations beyond the slides, marked as additions | slides only |
 | language code | language of the notes; English terms are kept | `ru` |
