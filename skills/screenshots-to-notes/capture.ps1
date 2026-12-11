@@ -7,7 +7,7 @@
 # Without -Screen it captures the primary monitor. At start it prints all monitors with their numbers.
 #
 # Screenshots go to <base>\lecture_screens\<date_time>\, where <base> is $env:SCREENSHOTS_TO_NOTES_DIR or the Desktop.
-# Then in Claude Code: /sstn (takes the newest folder)
+# Then in Claude Code: /stn (takes the newest folder)
 # If the speaker's webcam makes it save too often, raise -MinChangedPct (e.g. 15).
 
 param(

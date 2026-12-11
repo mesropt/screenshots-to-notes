@@ -5,7 +5,7 @@ textbook-style Markdown notes, with the slides embedded.
 
 1. **Capture** (Windows): `capture.ps1` screenshots one monitor every 3 s and keeps a frame only
    when the slide has changed and stayed on screen, so you get roughly one image per slide.
-2. **Write the notes**: `/sstn` in Claude Code reads the screenshots, drops duplicates and
+2. **Write the notes**: `/stn` in Claude Code reads the screenshots, drops duplicates and
    non-lecture frames (ads, other windows), and writes connected prose, not a copy of the bullets,
    plus a folder of clean numbered slides.
 
@@ -18,8 +18,8 @@ As a plugin:
 /plugin install screenshots-to-notes@screenshots-to-notes
 ```
 
-Plugin skills are namespaced: the command is then `/screenshots-to-notes:sstn`. For the short
-`/sstn`, clone the repository and link (or copy) the two folders from `skills/` into
+Plugin skills are namespaced: the command is then `/screenshots-to-notes:stn`. For the short
+`/stn`, clone the repository and link (or copy) the two folders from `skills/` into
 `~/.claude/skills/`.
 
 ## Use
@@ -31,7 +31,7 @@ powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1
 Stop it with Ctrl+C after the lecture. Then, in Claude Code:
 
 ```
-/sstn [folder] [img|noimg] [ext] [language]
+/stn [folder] [img|noimg] [ext] [language]
 ```
 
 | Argument | Meaning | Default |
