@@ -9,7 +9,7 @@ slide) and then stayed the same for one more capture. Stop with Ctrl+C or by cre
 named 'stop' in the session folder.
 
     uv run capture.py [--interval-sec 1] [--min-changed-pct 2] [--screen N] [--screens-dir PATH] [--idle-stop-min 59]
-    uv run capture.py --identify   # monitor numbers, 5 s on / 1 s off, up to 5 min
+    uv run capture.py --identify   # monitor numbers, 10 s on / 1 s off, up to 5 min
     # or: pip install mss pillow && python3 capture.py ...
 
 Monitors are numbered from 1 (printed at start). Screenshots go to <screens-dir>/<date_time>/;
@@ -49,7 +49,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--screens-dir", type=Path, default=resolve_desktop_path() / "lecture_screenshots")
     parser.add_argument("--idle-stop-min", type=float, default=59,
                         help="stop when no new slide for this many minutes; 0 = never")
-    parser.add_argument("--identify", action="store_true", help="show monitor numbers, 5 s on / 1 s off, up to 5 min")
+    parser.add_argument("--identify", action="store_true", help="show monitor numbers, 10 s on / 1 s off, up to 5 min")
     return parser.parse_args()
 
 
@@ -89,11 +89,11 @@ def main() -> None:
             primary = " (primary)" if m["left"] == 0 and m["top"] == 0 else ""
             print(f"  --screen {i}: {m['width']}x{m['height']} at x={m['left']}, y={m['top']}{primary}", flush=True)
         if args.identify:
-            # Number in the top left corner of every monitor: 5 s on, 1 s off, for at most 5 minutes.
+            # Number in the top left corner of every monitor: 10 s on, 1 s off, for at most 5 minutes.
             labels = [(m, str(i)) for i, m in enumerate(monitors, start=1)]
             deadline = time.monotonic() + 300
             while time.monotonic() < deadline:
-                show_screen_labels(labels, 5)
+                show_screen_labels(labels, 10)
                 time.sleep(1)
             print("identify timed out")
             return

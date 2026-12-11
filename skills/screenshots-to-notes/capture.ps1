@@ -4,7 +4,7 @@
 # Stop with Ctrl+C or by creating a file named 'stop' in the session folder.
 #
 #   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 1] [-MinChangedPct 2] [-Screen N] [-ScreensDir <path>] [-IdleStopMin 59]
-#   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # monitor numbers, 5 s on / 1 s off, up to 5 min
+#   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # monitor numbers, 10 s on / 1 s off, up to 5 min
 #
 # Monitors are numbered from 1, left to right (printed at start); without -Screen it captures the primary one.
 # Screenshots go to <ScreensDir>\<date_time>\; -ScreensDir defaults to lecture_screenshots on the Desktop.
@@ -65,11 +65,11 @@ for ($i = 0; $i -lt $screens.Length; $i++) {
     Write-Host ("  -Screen {0}: {1}x{2} at x={3}, y={4}{5}" -f ($i + 1), $b.Width, $b.Height, $b.X, $b.Y, $primary)
 }
 if ($Identify) {
-    # Number in the top left corner of every monitor: 5 s on, 1 s off, for at most 5 minutes.
+    # Number in the top left corner of every monitor: 10 s on, 1 s off, for at most 5 minutes.
     $labels = for ($i = 0; $i -lt $screens.Length; $i++) { @{ Bounds = $screens[$i].Bounds; Text = "$($i + 1)" } }
     $until = (Get-Date).AddMinutes(5)
     while ((Get-Date) -lt $until) {
-        Show-ScreenLabels $labels 5
+        Show-ScreenLabels $labels 10
         Start-Sleep -Seconds 1
     }
     Write-Host 'identify timed out'

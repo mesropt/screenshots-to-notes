@@ -19,6 +19,16 @@ the defaults; flags given now win.
 Once the notes' language is known (chosen at `start`, a flag, or the `stn:` line), talk to the user
 in that language: questions, progress, answers.
 
+**Tokens and cost.** Counted for one whole stn run and shown once, in the answer of step 7:
+`start` through `stop` (or the automatic stop) and the notes; or a build from a folder; or one
+`regen`. Mark the beginning with `uv run usage.py --mark` (from this skill's directory; without
+`uv`: `python3 usage.py`): `start` marks first thing and keeps the printed JSON as `"usage"` in
+`stn-settings.json`; a build from a folder or `regen` marks right before step 1. At step 7 run
+`uv run usage.py --since <since> --also <transcript>` (both from the mark; `--also` covers
+`start` in another conversation) and add its line: tokens and the price at API list prices (on a
+subscription it is the API equivalent, not a bill). It reads
+the newest Claude Code session log, so another session running at the same time can mix in.
+
 **Personal preferences.** Each user can keep `~/.stn/preferences.md` (Windows
 `%USERPROFILE%\.stn\preferences.md`): free text, e.g. "default language en", "always docx",
 "use tables for comparisons", "explain terms for a beginner". Read it at the start of every

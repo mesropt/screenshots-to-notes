@@ -31,7 +31,7 @@ Plugin skills are namespaced: the command is then `/screenshots-to-notes:stn`. F
 In Claude Code:
 
 ```
-/stn start [flags]          # starts recording; asks what flags do not set: language, monitor, format and slide size, content, folders, auto-stop
+/stn start [flags]          # starts recording; asks what flags do not set: language, monitor, format and slide size, content, folders, auto-stop (folders can be picked in a system folder window)
 /stn stop [folder]          # stops recording and writes the notes with the settings chosen at start
 /stn regen [notes.md] [flags]  # writes the notes again; asks what you want changed (other flags, after adding images)
 ```
@@ -90,6 +90,12 @@ Stop it with Ctrl+C after the lecture. Then, in Claude Code (also builds notes f
 Screenshots go to `<ScreensDir>/<date_time>/`, renamed to `<date_time>_<topic>` when the notes
 are written. Each lecture's notes get one folder, `<out>/<date>_<topic>/`, with
 `<date>_<topic>.md` first and the slides after it.
+
+## Tokens and cost
+
+When stn has written the notes, it adds one line: how many tokens the whole run took (`start`
+through `stop` and the notes, or one `regen`) and what that costs at Anthropic API list prices (on a Claude subscription this is the API equivalent, not a bill). Counted from
+the Claude Code session log by `usage.py`.
 
 ## Personal preferences
 

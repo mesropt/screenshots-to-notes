@@ -21,11 +21,11 @@ language, monitor, format and content); if the flags set everything, go to step 
 
 1. **Monitors first.** Start the script with `-Identify` via Bash
    `run_in_background` and wait for its monitor list (`-Screen N: WxH at x=.., y=..`). It then
-   shows each number in the top left corner of its monitor, 5 s on and 1 s off, and exits after
+   shows each number in the top left corner of its monitor, 10 s on and 1 s off, and exits after
    5 minutes printing `identify timed out`. With one monitor stop it at once: no monitor question.
 2. **AskUserQuestion** in two calls (a call takes at most 4 questions). First call, in the
    language the user writes in: language, monitor, format, content. Second call, in the chosen
-   language: folders, auto-stop.
+   language: folders, auto-stop (folder dialogs, if chosen, open right after it).
    - language of the notes, and of everything stn says afterwards; only the language, nothing
      else in this question. Options: the language the user writes in (Recommended), English, and
      the OS display language if it is a third one (Windows `(Get-UICulture).Name`, macOS
@@ -43,9 +43,14 @@ language, monitor, format and content); if the flags set everything, go to step 
    - content: "With explanations (Recommended)": Claude adds its own explanations marked as
      additions (`explain`) / "Only the slides". Do not quote the marker: its wording depends on the
      language chosen.
-   - folders: "Default (Recommended)": `<Desktop>/lecture_screenshots` and
-     `<Desktop>/generated_notes`, both paths in the description / "Other folders": the user types
-     the screenshots folder and the notes folder into the free-text field.
+   - folders, one question: "Default (Recommended)": `<Desktop>/lecture_screenshots` and
+     `<Desktop>/generated_notes`, both paths in the description / "Choose in a folder window":
+     right after this call (before any other question) open the system folder dialog twice,
+     `uv run pick_folder.py "stn: folder for screenshots" "<Desktop>"`, then the same for "stn:
+     folder for notes"; each prints the chosen path; on cancel keep that default and say so.
+     Without `uv`: `python3 pick_folder.py ...`; on Windows without Python:
+     `powershell -STA -NoProfile -Command "Add-Type -A System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = '<title>'; if ($d.ShowDialog() -eq 'OK') { $d.SelectedPath }"`.
+     Typed paths in the free-text field also work.
    - auto-stop, when no new slide appears: "After 59 minutes (Recommended)" / "Turn on and
      leave: after 2 hours" / "Turn on and leave: after 4 hours" / "Never"; another number of
      minutes via free text (60 and more is the "turn on and leave" mode).
@@ -59,7 +64,7 @@ language, monitor, format and content); if the flags set everything, go to step 
    then records.
 4. Wait until the script prints `Saving to <session folder>`, then write
    `<session folder>/stn-settings.json`:
-   `{"out": "<path>", "format": "md", "img": 600, "explain": true, "lang": "ru"}`
+   `{"out": "<path>", "format": "md", "img": 600, "explain": true, "lang": "ru", "usage": <the JSON of usage.py --mark run at the very beginning of start>}`
    (`"img": 0` for no images). It only carries the settings to `stop` (which may run in another
    conversation) and is deleted when the notes are written.
 5. Answer in a few lines, in the notes' language: the session folder and the notes folder; "Stop
