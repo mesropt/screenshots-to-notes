@@ -62,12 +62,13 @@ def main() -> None:
             default = " (default)" if i == 0 else ""
             print(f"  --screen {i}: {m['width']}x{m['height']} at x={m['left']}, y={m['top']}{default}")
         monitor = sct.monitors[args.screen + 1 if args.screen >= 0 else 1]
+        stop_file = out_dir / "stop"
         print(f"Saving to {out_dir} every {args.interval_sec} s when >= {args.min_changed_pct}% "
-              "of the screen changed. Ctrl+C to stop.")
+              "of the screen changed. Ctrl+C or a file named 'stop' in that folder stops it.", flush=True)
         last_saved = previous = None
         count = 0
         try:
-            while True:
+            while not stop_file.exists():
                 shot = sct.grab(monitor)
                 image = Image.frombytes("RGB", shot.size, shot.rgb)
                 thumb = image.convert("L").resize(THUMB_SIZE).tobytes()
@@ -79,10 +80,12 @@ def main() -> None:
                     path = out_dir / f"{count:04d}_{datetime.now():%H%M%S}.png"
                     image.save(path)
                     last_saved = thumb
-                    print(f"saved {path}")
+                    print(f"saved {path}", flush=True)
                 time.sleep(args.interval_sec)
         except KeyboardInterrupt:
-            print(f"Stopped, {count} screenshots in {out_dir}")
+            pass
+        stop_file.unlink(missing_ok=True)
+        print(f"Stopped, {count} screenshots in {out_dir}")
 
 
 if __name__ == "__main__":

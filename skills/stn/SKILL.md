@@ -1,6 +1,6 @@
 ---
 name: stn
-description: Short alias of screenshots-to-notes. Use only when the user runs /stn [folder] [out=<path>] [img|noimg] [ext] [language].
+description: Short alias of screenshots-to-notes. Use only when the user runs /stn [start|stop] [folder] [out=<path>] [img|noimg] [ext] [language].
 disable-model-invocation: true
 ---
 

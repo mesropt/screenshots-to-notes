@@ -1,12 +1,18 @@
 ---
 name: screenshots-to-notes
-description: Turn a folder of lecture screenshots into textbook-style Markdown notes (конспект) with the slides, saved to generated_notes on the Desktop. Use when the user asks for a конспект / lecture notes / summary from screenshots or slides, or runs /screenshots-to-notes [folder] [out=<path>] [img|noimg] [ext] [language].
+description: Turn a folder of lecture screenshots into textbook-style Markdown notes (конспект) with the slides, saved to generated_notes on the Desktop. Use when the user asks for a конспект / lecture notes / summary from screenshots or slides, or runs /screenshots-to-notes [start|stop] [folder] [out=<path>] [img|noimg] [ext] [language].
 ---
 
 # Screenshots to notes
 
-`/screenshots-to-notes [folder] [flags]`, flags in any order, all optional. A token that looks like a
-path is the folder; every other token is a flag.
+- `/screenshots-to-notes start [flags]`: start recording the screen (asks for the settings when no
+  flags are given). `/screenshots-to-notes stop [folder]`: stop it and build the notes. Read
+  `start.md` for both.
+- `/screenshots-to-notes [folder] [flags]`: build the notes from screenshots already taken.
+
+Flags in any order, all optional. A token that looks like a path is the folder; every other token
+is a flag. If the screenshots folder has `stn-settings.json` (written by `start`), its values are
+the defaults; flags given now win.
 
 | Argument | Meaning | Default |
 | --- | --- | --- |

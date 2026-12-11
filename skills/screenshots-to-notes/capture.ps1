@@ -59,11 +59,12 @@ function Get-ChangedPct($a, $b) {
     100.0 * $changed / $a.Length
 }
 
-Write-Host "Saving to $OutDir every $IntervalSec s when >= $MinChangedPct% of the screen changed. Ctrl+C to stop."
+$stopFile = Join-Path $OutDir 'stop'
+Write-Host "Saving to $OutDir every $IntervalSec s when >= $MinChangedPct% of the screen changed. Ctrl+C or a file named 'stop' in that folder stops it."
 $lastSaved = $null
 $previous = $null
 $count = 0
-while ($true) {
+while (-not (Test-Path $stopFile)) {
     $bitmap = Get-ScreenBitmap
     $thumb = Get-GrayThumbnail $bitmap
     $isStable = $null -ne $previous -and (Get-ChangedPct $thumb $previous) -lt $MinChangedPct
@@ -79,3 +80,5 @@ while ($true) {
     $bitmap.Dispose()
     Start-Sleep -Seconds $IntervalSec
 }
+Remove-Item $stopFile
+Write-Host "Stopped, $count screenshots in $OutDir"

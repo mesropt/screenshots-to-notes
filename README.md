@@ -24,6 +24,16 @@ Plugin skills are namespaced: the command is then `/screenshots-to-notes:stn`. F
 
 ## Use
 
+In Claude Code:
+
+```
+/stn start [flags]   # starts recording; without flags asks: paths, slides in the notes, language, additions, monitor
+/stn stop [folder]   # stops recording and writes the notes with the settings chosen at start
+```
+
+`start` also takes `screens=<path>` and `screen=N`; keep the Claude Code session open while
+recording. To run the capture script by hand instead:
+
 Any OS (Python 3.9+; [uv](https://docs.astral.sh/uv/) installs the dependencies itself, or
 `pip install mss pillow` and run with `python3`):
 
@@ -41,7 +51,7 @@ macOS: allow Screen Recording for your terminal (System Settings -> Privacy & Se
 only the wallpaper is captured. Linux: works under X11; under Wayland it does not (log in with an
 X11 session).
 
-Stop it with Ctrl+C after the lecture. Then, in Claude Code:
+Stop it with Ctrl+C after the lecture. Then, in Claude Code (also builds notes from any folder of screenshots):
 
 ```
 /stn [folder] [out=<path>] [img|noimg] [ext] [language]
