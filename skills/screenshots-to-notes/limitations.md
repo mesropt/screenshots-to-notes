@@ -22,8 +22,9 @@ Found on a test run with a YouTube lecture (2026-12-11, 19 frames, with delibera
   watch full screen, and take a manual screenshot of a dense slide with the slide zoomed.
 - **Whatever is on the monitor is captured.** The script cannot tell the lecture from anything else
   on that monitor; keep it free of other windows while capturing.
-- **Slides shown for less than two captures are missed** (under about 4 s at the default
-  `-IntervalSec 2`). Use `-IntervalSec 1` for 1.5x-2x playback.
+- **Slides shown for less than two captures are missed** (under about 2 s at the default
+  `-IntervalSec 1`). The flip side: an overlay that stays more than about 2 s (player controls,
+  a selection) is saved too; the skill skips such frames.
 - **Skipped parts of the video are not captured.** Rewinding or jumping ahead leaves gaps or
   out-of-order frames; the notes follow the frame order.
 - **Speech is not captured.** The notes contain only what is on the slides; with `explain` the

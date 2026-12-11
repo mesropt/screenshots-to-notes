@@ -8,7 +8,7 @@ Captures one monitor every few seconds and saves a PNG only when the picture has
 slide) and then stayed the same for one more capture. Stop with Ctrl+C or by creating a file
 named 'stop' in the session folder.
 
-    uv run capture.py [--interval-sec 2] [--min-changed-pct 3] [--screen N] [--screens-dir PATH] [--idle-stop-min 60]
+    uv run capture.py [--interval-sec 1] [--min-changed-pct 3] [--screen N] [--screens-dir PATH] [--idle-stop-min 59]
     uv run capture.py --identify   # monitor numbers, 5 s on / 1 s off, up to 5 min
     # or: pip install mss pillow && python3 capture.py ...
 
@@ -43,11 +43,11 @@ def resolve_desktop_path() -> Path:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Save a screenshot per lecture slide.")
-    parser.add_argument("--interval-sec", type=float, default=2)
+    parser.add_argument("--interval-sec", type=float, default=1)
     parser.add_argument("--min-changed-pct", type=float, default=3)
-    parser.add_argument("--screen", type=int, default=1, help="monitor number from 1; default: 1 (usually primary)")
+    parser.add_argument("--screen", type=int, default=0, help="monitor number from 1, left to right; default: primary")
     parser.add_argument("--screens-dir", type=Path, default=resolve_desktop_path() / "lecture_screenshots")
-    parser.add_argument("--idle-stop-min", type=float, default=60,
+    parser.add_argument("--idle-stop-min", type=float, default=59,
                         help="stop when no new slide for this many minutes; 0 = never")
     parser.add_argument("--identify", action="store_true", help="show monitor numbers, 5 s on / 1 s off, up to 5 min")
     return parser.parse_args()
@@ -82,10 +82,12 @@ def compute_changed_pct(a: bytes, b: bytes) -> float:
 def main() -> None:
     args = parse_args()
     with mss.MSS() as sct:
-        # sct.monitors[0] is all monitors combined; [1] is usually the primary one.
-        monitors = sct.monitors[1:]
+        # sct.monitors[0] is all monitors combined. Numbered by position (left to right, then top to
+        # bottom), so the numbers survive reboots as long as the display layout stays the same.
+        monitors = sorted(sct.monitors[1:], key=lambda m: (m["left"], m["top"]))
         for i, m in enumerate(monitors, start=1):
-            print(f"  --screen {i}: {m['width']}x{m['height']} at x={m['left']}, y={m['top']}", flush=True)
+            primary = " (primary)" if m["left"] == 0 and m["top"] == 0 else ""
+            print(f"  --screen {i}: {m['width']}x{m['height']} at x={m['left']}, y={m['top']}{primary}", flush=True)
         if args.identify:
             # Number in the top left corner of every monitor: 5 s on, 1 s off, for at most 5 minutes.
             labels = [(m, str(i)) for i, m in enumerate(monitors, start=1)]
@@ -95,7 +97,11 @@ def main() -> None:
                 time.sleep(1)
             print("identify timed out")
             return
-        monitor = monitors[args.screen - 1]
+        if args.screen >= 1:
+            monitor = monitors[args.screen - 1]
+        else:
+            # The primary monitor has its top left corner at the origin.
+            monitor = next((m for m in monitors if m["left"] == 0 and m["top"] == 0), monitors[0])
         show_screen_labels([(monitor, "stn records this screen")], 3)
 
         out_dir = args.screens_dir / datetime.now().strftime("%Y-%m-%d_%H%M")

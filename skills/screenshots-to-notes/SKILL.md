@@ -9,7 +9,8 @@ description: Turn a folder of lecture screenshots into textbook-style notes (к�
   flags are given). `/screenshots-to-notes stop [folder]`: stop it and build the notes. Read
   `start.md` for both.
 - `/screenshots-to-notes [folder] [flags]`: build the notes from screenshots already taken.
-- `/screenshots-to-notes regen [notes.md] [flags]`: build the notes again, see "Regenerate" below.
+- `/screenshots-to-notes regen [notes.md] [flags]`: build the notes again, asking what to change;
+  see "Regenerate" below.
 
 Flags in any order, all optional. A token that looks like a path is the folder; every other token
 is a flag. If the screenshots folder has `stn-settings.json` (written by `start`), its values are
@@ -17,6 +18,13 @@ the defaults; flags given now win.
 
 Once the notes' language is known (chosen at `start`, a flag, or the `stn:` line), talk to the user
 in that language: questions, progress, answers.
+
+**Personal preferences.** Each user can keep `~/.stn/preferences.md` (Windows
+`%USERPROFILE%\.stn\preferences.md`): free text, e.g. "default language en", "always docx",
+"use tables for comparisons", "explain terms for a beginner". Read it at the start of every
+command if it exists. It overrides the defaults of this skill and the Format section; flags and
+`regen` wishes given now override it. It never overrides the rules on not guessing text and on
+marking additions.
 
 | Argument | Meaning | Default |
 | --- | --- | --- |
@@ -43,11 +51,27 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
    image in it was added by the user. Always include each one: never skip it as a duplicate or
    non-lecture frame, use what it shows in the text, and place it where its topic fits (if unclear,
    by its modification time among the frames).
-2. Read the images in batches of about 10. Skip near-duplicates (same slide with a cursor or a
-   small webcam change). Note slides that only add a bullet to the previous one: keep the fullest one.
-   Skip frames that are not the lecture: ads, the desktop or taskbar alone, other windows, the
-   YouTube page or end screen with recommendations, a dimmed screen. Never take text from them.
-   When one slide appears in several frames, read it from the cleanest one (no overlay, largest).
+   **Pick the slides first (cheap pass).** Run (from this skill's directory)
+   `uv run sheets.py <screenshots folder>` (without `uv`: `pip install pillow`, `python3 sheets.py ...`).
+   It writes contact sheets of 20 labelled thumbnails each to a temporary folder and prints each
+   sheet's path with its file names. Read the sheets, not the frames, and choose: one frame per
+   distinct slide (the fullest: when a slide builds up bullet by bullet, the last state; the
+   cleanest: no player controls or dimming), every user's image; drop frames that are not the
+   lecture (ads, the desktop or taskbar alone, other windows, the YouTube page or end screen with
+   recommendations, a dimmed screen). Note lecture boundaries (below). When a thumbnail is
+   unclear, keep the frame for step 2. Delete the temporary folder afterwards.
+   **Long lectures:** the part limit `L` counts the chosen frames: your context window in tokens
+   × 0.8 / 1600 (a screen image costs about 1600 tokens), rounded down to tens: 100 for a 200k
+   window, 500 for 1M; 100 if you do not know your window; a limit in the preferences file wins.
+   Up to `L` × 1.2 chosen frames: one part (do not cut off a few extra). More: split into
+   `ceil(chosen / L)` parts of equal size, in order (move a cut to a visible section change
+   within ~10 frames), and write each part as separate notes,
+   "<topic>: part N" in the notes' language, `<name>_part-N`, so the context never holds too many
+   images. If the Agent tool is available, run each part in its own subagent (give it this
+   skill's path, the part's chosen files and the flags), so each part starts with a fresh context.
+2. Read only the chosen frames at full size, in batches of about 10. If a full-size frame turns
+   out to be a duplicate or not the lecture after all, skip it. Never take text from frames that
+   are not the lecture. When one slide appears in several frames, read it from the cleanest one.
    A slide shown again later (the lecturer goes back, a recap at the end) is the same slide: one
    place in the notes, where it first appeared; if the later frame has something new on it
    (annotations, an extra bullet), add that there and take the fuller frame.
@@ -60,31 +84,43 @@ ask the user for the folder. Use the shell of the OS for listing and copying fil
    topic in English, lower-case, hyphens). Everything goes into one lecture folder `<out>/<name>/`
    (create; if it exists, except in `regen`, add `-2`, `-3` to `<name>`): the notes `<name>.md`
    (starts with a digit, so it sorts before the slides) and the slides.
-4. Copy the frame chosen for each real slide (one per slide, the cleanest; no duplicates or
-   non-lecture frames) and each user's image into the lecture folder, numbered in the order they
+4. Copy the frame used for each real slide (one per slide) and each user's image into the lecture folder, numbered in the order they
    appear in the notes: `slide_01.png`, `slide_02.png`, ... (three digits if there are more than
-   99; keep the source extension). Copy, never move or rename the source screenshots.
+   99; keep the source extension). Copy, never rename the source screenshots; move them only to
+   split a session in step 6.
 5. Write the notes as `<name>.md` whatever the format (it is also the source for `regen`). The
-   first line is `<!-- stn: source=<screenshots folder>; frames=<first>-<last>; flags=<all flags used> -->`
-   (`frames`: the capture frame numbers of this lecture, so `regen` rebuilds only it).
+   first line is `<!-- stn: source=<screenshots folder of this lecture>; flags=<all flags used>; wishes=<regen wishes, if any> -->`.
    After each batch append to the file, so a long lecture never has to stay in context at once.
    With `format=docx` / `txt`, convert it (from this skill's directory):
    `uv run convert.py <name>.md docx|txt`, or without `uv`: `pip install pypandoc_binary` and
    `python3 convert.py ...`. It writes `<name>.docx` / `<name>.txt` next to the `.md`.
-6. If the screenshots folder is a capture session named only by time (`YYYY-MM-DD_HHMM`), rename
-   it to `<YYYY-MM-DD_HHMM>_<topic-slug>` (keep the time: several lectures a day; with several
-   lectures, the first one's slug plus `_and-more`) and use the new path in the `stn:` lines. Delete `stn-settings.json` from it: the `stn:` line now keeps the flags.
+6. If the screenshots folder is a capture session named only by time (`YYYY-MM-DD_HHMM`), give
+   each lecture its own screenshots folder `<YYYY-MM-DD_HHMM>_<topic-slug>` next to it (keep the
+   time: several lectures a day): one lecture: rename the session folder; several: create one
+   folder per lecture, the time taken from its first frame's name (`NNNN_HHMMSS`), move that
+   lecture's frames and user's images into it (names unchanged), then remove the emptied session
+   folder. Parts of a long lecture get their own folders the same way, with `_part-N` added. Do this before writing the `stn:` lines, or fix their `source` after. Delete
+   `stn-settings.json`: the `stn:` lines now keep the flags.
 7. Answer with the lecture folder path, the notes file path, the flags used and one line: number of
    screenshots, number of slides, number of user's images, number skipped (per lecture if several).
 
 ## Regenerate
 
 `regen [notes.md | lecture folder] [flags]`: the notes file is the given one, else the newest
-lecture folder in `out`. Take the source folder, frame range and flags from its first-line `stn:`
-comment (only those frames, plus user's images that fit this lecture);
-flags given now win. Delete the `.md` and the `slide_*` files in that lecture folder, then run the
-steps above into the same folder and file name (also delete the old `.docx` / `.txt`).
-New images the user put into the source folder are picked up by step 1.
+lecture folder in `out`. Take the source folder, flags and wishes from its first-line `stn:`
+comment; flags given now win.
+
+Then ask with AskUserQuestion, in the notes' language, what to change: "Rebuild as is" /
+"Shorter, main ideas only" / "More detailed, with examples" / the previous wishes if there are
+any ("Keep: <wishes>"); the user's own wishes via free text (e.g. "more on topic X", "tables
+instead of lists", "simpler words"). In the same call ask "Remember these wishes for all future
+notes?" (Only for this lecture / Remember for all): with "Remember for all", append them to the
+preferences file (create it if missing) and say its path. Follow the wishes as long as they do not break the rules
+in Format (e.g. a wish never makes guessed text allowed); keep them in the `stn:` line.
+
+Delete the `.md` and the `slide_*` files in that lecture folder, then run the steps above into
+the same folder and file name (also delete the old `.docx` / `.txt`). New images the user put
+into the source folder are picked up by step 1.
 
 ## Format
 

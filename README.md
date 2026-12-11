@@ -3,7 +3,7 @@
 A [Claude Code](https://code.claude.com) skill that turns screenshots of an online lecture into
 textbook-style notes (Markdown, Word or text), with the slides embedded.
 
-1. **Capture** (Windows, macOS, Linux): the capture script screenshots one monitor every 2 s and keeps a frame only
+1. **Capture** (Windows, macOS, Linux): the capture script screenshots one monitor every second and keeps a frame only
    when the slide has changed and stayed on screen, so you get roughly one image per slide.
 2. **Write the notes**: `/stn` in Claude Code reads the screenshots, drops duplicates and
    non-lecture frames (ads, other windows), and writes connected prose, not a copy of the bullets,
@@ -31,19 +31,25 @@ Plugin skills are namespaced: the command is then `/screenshots-to-notes:stn`. F
 In Claude Code:
 
 ```
-/stn start [flags]          # starts recording; asks what flags do not set: language, monitor, format and slide size, content, folders
+/stn start [flags]          # starts recording; asks what flags do not set: language, monitor, format and slide size, content, folders, auto-stop
 /stn stop [folder]          # stops recording and writes the notes with the settings chosen at start
-/stn regen [notes.md] [flags]  # writes the notes again (other flags, or after adding images)
+/stn regen [notes.md] [flags]  # writes the notes again; asks what you want changed (other flags, after adding images)
 ```
 
-**Stops by itself after 60 minutes without a new slide** (stn assumes you left) and then writes
-the notes. Change it with `/stn start idle=<minutes>` (`idle=0`: never); it is not asked.
+**Stops by itself after 59 minutes without a new slide** (stn assumes you left) and then writes
+the notes. At start you choose this time; 60 minutes and more is the "turn on and leave" mode,
+e.g. for a recording you watch unattended. As a flag: `/stn start idle=<minutes>` (`idle=0`: never).
 
 If the recording runs on into the next lecture, stn notices it (new title slide, topic or speaker)
-and writes separate notes for each lecture.
+and writes separate notes for each lecture, each with its own screenshots folder. Long lectures
+are split into equal parts (part 1, part 2, ...) so that quality does not drop: stn first looks
+at all screenshots as cheap thumbnail sheets, picks the real slides and reads only those at full
+size; the limit is about 100 slides per part for a 200k-token context window, more for larger windows, and
+up to 20% over it still stays one part. You can set your own limit in the preferences file.
 
-`start` also takes `screens=<path>` and `screen=N`. Monitors are numbered by stn from 1 (not as in
-the OS display settings); while you choose, each number is shown in the top left corner of its
+`start` also takes `screens=<path>` and `screen=N`. Monitors are numbered by stn from 1, left to
+right (then top to bottom), so the numbers stay the same after reboots while the display layout
+is unchanged (they are not the numbers of the OS display settings); while you choose, each number is shown in the top left corner of its
 monitor; with no answer for 5 minutes stn does not start. "stn records this screen" and "stn
 stopped" appear in the top left corner of the recorded monitor. Keep the Claude Code session open
 while recording. Images you put into the screenshots folder yourself always go into the notes.
@@ -53,13 +59,13 @@ Any OS (Python 3.9+; [uv](https://docs.astral.sh/uv/) installs the dependencies 
 `pip install mss pillow` and run with `python3`):
 
 ```
-uv run skills/screenshots-to-notes/capture.py [--screen N] [--interval-sec 2] [--min-changed-pct 3] [--screens-dir <path>] [--idle-stop-min 60] [--identify]
+uv run skills/screenshots-to-notes/capture.py [--screen N] [--interval-sec 1] [--min-changed-pct 3] [--screens-dir <path>] [--idle-stop-min 59] [--identify]
 ```
 
 Windows without Python, same options:
 
 ```
-powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 2] [-MinChangedPct 3] [-ScreensDir <path>] [-IdleStopMin 60] [-Identify]
+powershell -ExecutionPolicy Bypass -File skills\screenshots-to-notes\capture.ps1 [-Screen N] [-IntervalSec 1] [-MinChangedPct 3] [-ScreensDir <path>] [-IdleStopMin 59] [-Identify]
 ```
 
 macOS: allow Screen Recording for your terminal (System Settings -> Privacy & Security), otherwise
@@ -84,6 +90,19 @@ Stop it with Ctrl+C after the lecture. Then, in Claude Code (also builds notes f
 Screenshots go to `<ScreensDir>/<date_time>/`, renamed to `<date_time>_<topic>` when the notes
 are written. Each lecture's notes get one folder, `<out>/<date>_<topic>/`, with
 `<date>_<topic>.md` first and the slides after it.
+
+## Personal preferences
+
+Write your own wishes into `~/.stn/preferences.md` (Windows: `%USERPROFILE%\.stn\preferences.md`),
+in free text, e.g.:
+
+```
+Default language: en. Always docx.
+Use tables for comparisons. Explain terms for a beginner.
+```
+
+stn reads it on every run; flags and `regen` wishes win over it. `regen` can add wishes to it for
+you ("Remember for all").
 
 Known limitations: [`limitations.md`](skills/screenshots-to-notes/limitations.md).
 

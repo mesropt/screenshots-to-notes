@@ -3,20 +3,20 @@
 # controls, the Win+Shift+S dimming, a window flashing by) are not saved.
 # Stop with Ctrl+C or by creating a file named 'stop' in the session folder.
 #
-#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 2] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>] [-IdleStopMin 60]
+#   powershell -ExecutionPolicy Bypass -File capture.ps1 [-IntervalSec 1] [-MinChangedPct 3] [-Screen N] [-ScreensDir <path>] [-IdleStopMin 59]
 #   powershell -ExecutionPolicy Bypass -File capture.ps1 -Identify   # monitor numbers, 5 s on / 1 s off, up to 5 min
 #
-# Monitors are numbered from 1 (printed at start); without -Screen it captures the primary one.
+# Monitors are numbered from 1, left to right (printed at start); without -Screen it captures the primary one.
 # Screenshots go to <ScreensDir>\<date_time>\; -ScreensDir defaults to lecture_screenshots on the Desktop.
 # If the speaker's webcam makes it save too often, raise -MinChangedPct (e.g. 15).
-# With no new slide for -IdleStopMin minutes (default 60, 0 = never) it stops by itself.
+# With no new slide for -IdleStopMin minutes (default 59, 0 = never) it stops by itself.
 
 param(
-    [int]$IntervalSec = 2,
+    [int]$IntervalSec = 1,
     [double]$MinChangedPct = 3,
     [int]$Screen = 0,
     [string]$ScreensDir = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'lecture_screenshots'),
-    [double]$IdleStopMin = 60,
+    [double]$IdleStopMin = 59,
     [switch]$Identify
 )
 
@@ -56,7 +56,9 @@ function Show-ScreenLabels($labels, [int]$seconds) {
     $forms | ForEach-Object { $_.Close() }
 }
 
-$screens = [System.Windows.Forms.Screen]::AllScreens
+# Numbered by position (left to right, then top to bottom), so the numbers survive reboots as long
+# as the display layout stays the same.
+$screens = @([System.Windows.Forms.Screen]::AllScreens | Sort-Object { $_.Bounds.X }, { $_.Bounds.Y })
 for ($i = 0; $i -lt $screens.Length; $i++) {
     $b = $screens[$i].Bounds
     $primary = if ($screens[$i].Primary) { ' (primary)' } else { '' }

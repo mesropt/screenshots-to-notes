@@ -13,8 +13,8 @@ Flags: everything from the notes table in `SKILL.md` (except the folder) plus:
 | Flag | Meaning | Default |
 | --- | --- | --- |
 | `screens=<path>` | folder for the screenshot sessions | `<Desktop>/lecture_screenshots` |
-| `screen=N` | monitor number, from 1 | primary |
-| `idle=<min>` | stop by itself when no new slide for this many minutes; `0` = never. Never asked | `60` |
+| `screen=N` | monitor number, from 1, left to right | primary |
+| `idle=<min>` | stop by itself when no new slide for this many minutes; `0` = never | `59` |
 
 Steps 1-2 ask only about what the flags do not set (e.g. `/stn start out=D:\notes` still asks
 language, monitor, format and content); if the flags set everything, go to step 3.
@@ -23,17 +23,20 @@ language, monitor, format and content); if the flags set everything, go to step 
    `run_in_background` and wait for its monitor list (`-Screen N: WxH at x=.., y=..`). It then
    shows each number in the top left corner of its monitor, 5 s on and 1 s off, and exits after
    5 minutes printing `identify timed out`. With one monitor stop it at once: no monitor question.
-2. **AskUserQuestion**, questions in the language the user writes in, in this order. A call takes
-   at most 4 questions: with one monitor ask all in one call; with more, ask language, monitor,
-   format and content in the first call and folders in a second one (in the chosen language).
-   - language of the notes, and of everything stn says afterwards: Русский / English / Հայերեն,
-     others via free text. Only the language, nothing else in this question.
+2. **AskUserQuestion** in two calls (a call takes at most 4 questions). First call, in the
+   language the user writes in: language, monitor, format, content. Second call, in the chosen
+   language: folders, auto-stop.
+   - language of the notes, and of everything stn says afterwards; only the language, nothing
+     else in this question. Options: the language the user writes in (Recommended), English, and
+     the OS display language if it is a third one (Windows `(Get-UICulture).Name`, macOS
+     `defaults read -g AppleLanguages`, Linux `$LANG`); others via free text.
    - monitor (only with more than one): one option per monitor, primary first, label `N`,
      description "WxH, <position relative to the primary, from the coordinates: e.g. above left,
-     to the right>". At most 4 options: with more monitors show the first 4 and say in the question
+     to the right>" (mark the primary). At most 4 options: with more monitors show the first 4 and say in the question
      that another number can be typed into the free-text field. Say the numbers are shown in the
-     top left corners; they are stn's own, not those of the OS display settings (Windows has no
-     API for those).
+     top left corners; stn numbers monitors left to right (then top to bottom), so the numbers stay
+     the same after reboots while the display layout is unchanged; they are not those of the OS
+     display settings (Windows has no API for those).
    - format and slides: "Markdown, slides 600 px (Recommended: text readable, notes not a
      gallery)" / "Markdown, slides 400 px" / "Word (.docx), slides 600 px" / "Text (.txt), no
      slides"; other combinations (e.g. Markdown 900 px, Markdown without slides) via free text.
@@ -43,8 +46,11 @@ language, monitor, format and content); if the flags set everything, go to step 
    - folders: "Default (Recommended)": `<Desktop>/lecture_screenshots` and
      `<Desktop>/generated_notes`, both paths in the description / "Other folders": the user types
      the screenshots folder and the notes folder into the free-text field.
+   - auto-stop, when no new slide appears: "After 59 minutes (Recommended)" / "Turn on and
+     leave: after 2 hours" / "Turn on and leave: after 4 hours" / "Never"; another number of
+     minutes via free text (60 and more is the "turn on and leave" mode).
 
-   After the answer: if the identify task has already ended with
+   After the answers: if the identify task has already ended with
    `identify timed out`, do not start; say there was no answer for 5 minutes and stn did not
    start. Otherwise stop the identify task.
 3. Start the capture script with Bash `run_in_background`:
