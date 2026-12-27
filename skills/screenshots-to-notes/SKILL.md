@@ -50,7 +50,9 @@ An unknown flag: stop and say which flags exist.
 `<Desktop>` is needed only for a default: the user's Desktop as the OS reports it: Windows
 `[Environment]::GetFolderPath('Desktop')`; WSL the same via `powershell.exe -NoProfile -Command`
 and `wslpath -u`; macOS `~/Desktop`; Linux `xdg-user-dir DESKTOP`, else `~/Desktop`. If that fails,
-ask the user for the folder. Use the shell of the OS for listing and copying files.
+ask the user for the folder. If the default `<Desktop>/lecture_screenshots` does not exist, create it
+and stop: say its path and that the user can put screenshots there or run `start`. Use the shell
+of the OS for listing and copying files.
 
 ## Steps
 

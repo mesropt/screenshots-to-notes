@@ -80,7 +80,7 @@ Stop it with Ctrl+C after the lecture. Then, in Claude Code (also builds notes f
 
 | Argument | Meaning | Default |
 | --- | --- | --- |
-| folder | screenshots folder, or a folder of them (its newest subfolder is taken) | newest folder in `<Desktop>/lecture_screenshots` |
+| folder | screenshots folder, or a folder of them (its newest subfolder is taken) | newest folder in `<Desktop>/lecture_screenshots` (created if missing) |
 | `out=<path>` | folder for the notes | `<Desktop>/generated_notes` |
 | `format=md` / `docx` / `txt` | notes file; .docx and .txt are converted from the .md (kept for regen); .txt has no slides | `md` |
 | `img` / `img=<px>` / `noimg` | embed the slides at this width, or not | `img=600` |
